@@ -296,3 +296,5 @@
 رفض الكل|Reject all|Rechazar todo
 سبب الرفض (يظهر لمن أنشأ المستندات)|Rejection reason (shown to the documents' creators)|Motivo del rechazo (visible para quienes crearon los documentos)
 تم رفض # مستند|# documents rejected|# documentos rechazados
+المبلغ يجب أن يكون أكبر من صفر — نوع السند (قبض / صرف) هو الذي يحدد الاتجاه|The amount must be greater than zero — the voucher type (receipt / payment) sets the direction|El importe debe ser mayor que cero — el tipo de comprobante (cobro / pago) define la dirección
+تم تصحيح # سند بمبلغ سالب (سندات صرف كانت تزيد رصيد الخزينة)|# vouchers with negative amounts corrected (payments were increasing the cash balance)|# comprobantes con importe negativo corregidos (los pagos aumentaban el saldo de caja)
