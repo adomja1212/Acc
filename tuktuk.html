@@ -1120,7 +1120,7 @@ async function netInit(){
 const MAXP=6;
 function lobbyOpen(on){ if(!NET.lobby) return; NET.lobby.presence({open:on?{code:NET.code,n:NET.name,tr:trackIdx,lp:LAPS,wx:CUR.time,k:Math.max(1,roomPlayers().length),ph:NET.inRace?'race':'wait',t:Date.now()}:null}).catch(()=>{}); }
 function myStatus(){ return NET.room?(NET.inRace?'race':'wait'):'lobby'; }
-function lobbyMe(){ if(!NET.lobby) return; NET.lobby.presence({pl:{n:NET.name,c:playerColor,st:myStatus(),game:'tuk',code:NET.room?NET.code:null}}).catch(()=>{}); }
+function lobbyMe(){ if(!NET.lobby) return; NET.lobby.presence({pl:{n:NET.name,c:playerColor,st:myStatus(),pb:state!=='menu'?1:0,game:'tuk',code:NET.room?NET.code:null}}).catch(()=>{}); }
 function lobbyPeople(){ return NET.lobby?NET.lobby.peers().filter(p=>p.presence&&p.presence.pl&&typeof p.presence.pl.n==='string'):[]; }
 function openRaces(){ return NET.lobby?NET.lobby.peers().filter(p=>!p.sameTab&&p.presence&&p.presence.open&&typeof p.presence.open.code==='string'&&/^tuk-[a-z0-9]{4,10}$/.test(p.presence.open.code)).map(p=>p.presence.open):[]; }
 function quickJoin(){ const r=openRaces().filter(o=>(o.k|0)<MAXP).sort((a,b)=>(a.ph==='wait'?0:1)-(b.ph==='wait'?0:1)||(b.k|0)-(a.k|0))[0];
@@ -1131,7 +1131,7 @@ async function netJoin(code,host){
   r.onPeers(()=>renderNet(),()=>{ netLeave(); netStatus('off'); });
   NET.jt=Date.now(); netSend(); if(host) lobbyOpen(true); lobbyMe(); renderNet();
  }catch(e){ $('netStat').textContent='مقدرناش ندخل السباق ده، جرّب تاني.'; } }
-async function netLeave(){ const r=NET.room; NET.room=null; NET.on=false; NET.inRace=false; NET.host=false; NET.seats=null; if(r) try{ await r.leave(); }catch(e){} lobbyOpen(false); lobbyMe(); renderNet(); }
+async function netLeave(){ NET.autoGo=false; const r=NET.room; NET.room=null; NET.on=false; NET.inRace=false; NET.host=false; NET.seats=null; if(r) try{ await r.leave(); }catch(e){} lobbyOpen(false); lobbyMe(); renderNet(); }
 function roomPlayers(){ const R=NET.room; if(!R) return []; return R.peers().filter(p=>p.kind==='viewer'&&p.presence&&typeof p.presence.n==='string').sort((a,b)=>(b.presence.hs|0)-(a.presence.hs|0)||((+a.presence.jt||0)-(+b.presence.jt||0))||(a.peer<b.peer?-1:1)); }
 function renderNet(){
  const ov=$('net'); if(ov.hidden) return;
@@ -1163,6 +1163,8 @@ function netTick(dt){
  const R=NET.room; if(!R) return;
  NET.sendT-=dt; if(NET.sendT<=0){ NET.sendT=NET.inRace?0.05:0.5; netSend(); }
  const me=myPeer(); const hp=hostPeer();
+ // invited player came in: the race starts by itself
+ if(NET.host&&NET.autoGo&&NET.phase==='wait'&&!NET.inRace&&roomPlayers().length>=2){ NET.autoGo=false; netHostStart(); }
  NET.lobT=(NET.lobT||0)-dt; if(NET.lobT<=0){ NET.lobT=1; lobbyMe(); if(NET.host) lobbyOpen(true); renderNet(); updOnlineBadge();
   // a seventh player who joined last leaves again
   if(!NET.host&&!NET.inRace&&Date.now()-(NET.jt||0)>2500){ const ps=roomPlayers(); const i=ps.findIndex(p=>p.sameTab); if(i>=MAXP){ netLeave(); $('netStat').hidden=false; $('netStat').textContent='السباق ده اتملى (٦ لاعبين). ادخل سباق تاني.'; return; } }
@@ -1527,7 +1529,7 @@ function setupUI(){
  try{ NET.name=localStorage.getItem('tuk-name')||''; }catch(er){} $('pname').value=NET.name;
  // your name and who's online: a small side panel on the menu
  OP=onlinePanel({getLobby:()=>NET.lobby||null,getName:()=>NET.name,setName:n=>{ setName(n); $('pname').value=NET.name; $('netName').value=NET.name; try{ lobbyMe(); }catch(er){} },
- invite:{game:'tuk',label:'سباق التوكتوك',make:async()=>{ if(!NET.room) await netJoin('tuk-'+Math.random().toString(36).slice(2,8),true); $('net').hidden=false; renderNet(); return NET.code; },accept:async code=>{ if(NET.room) await netLeave(); $('net').hidden=false; renderNet(); netJoin(code,false); }}});
+ invite:{game:'tuk',label:'سباق التوكتوك',make:async()=>{ if(!NET.room) await netJoin('tuk-'+Math.random().toString(36).slice(2,8),true); if(NET.host) NET.autoGo=true; $('net').hidden=false; renderNet(); return NET.code; },accept:async code=>{ if(NET.room) await netLeave(); $('net').hidden=false; renderNet(); netJoin(code,false); }}});
  OP.show(state==='menu');
  if(isTouch) $('steerRow').hidden=false;
  $('steer').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.v==='tilt') enableTilt(); else setSteer('btn'); };

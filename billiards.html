@@ -551,10 +551,10 @@ MODE_T=makeTable(SET.mode); buildTable(MODE_T); syncBalls(rack(SET.mode,SET.reds
 
 // ================= online rooms (two players) =================
 const OP=onlinePanel({getLobby:()=>NET.lobby,getName:()=>PROFILE.n,setName:n=>{ PROFILE.n=n; saveProfile(n,null); announce(); },
- invite:{game:'bil',label:'بلياردو',make:async()=>{ if(!NET.room) await joinRoom('bil-'+Math.random().toString(36).slice(2,8),true); return NET.code; },accept:code=>{ if(NET.room) leave(); joinRoom(code,false); }}});
+ invite:{game:'bil',label:'بلياردو',make:async()=>{ if(!NET.room) await joinRoom('bil-'+Math.random().toString(36).slice(2,8),true); if(NET.host) NET.autoGo=true; return NET.code; },accept:code=>{ if(NET.room) leave(); joinRoom(code,false); }}});
 function roomPeers(){ return NET.room?NET.room.peers().filter(p=>p.presence&&typeof p.presence.n==='string'):[]; }
 function hostPeer(){ return roomPeers().find(p=>p.presence.hs===1)||null; }
-function announce(){ if(!NET.lobby) return; NET.lobby.presence({pl:{n:PROFILE.n,c:PROFILE.c,st:NET.room?'wait':'lobby',game:'bil',code:NET.room?NET.code:null},bopen:NET.host&&(!G||G.over)?{code:NET.code,n:PROFILE.n,k:roomPeers().length,m:SET.mode,t:Date.now()}:null}).catch(()=>{}); }
+function announce(){ if(!NET.lobby) return; NET.lobby.presence({pl:{n:PROFILE.n,c:PROFILE.c,st:NET.room?'wait':'lobby',pb:G&&!G.over?1:0,game:'bil',code:NET.room?NET.code:null},bopen:NET.host&&(!G||G.over)?{code:NET.code,n:PROFILE.n,k:roomPeers().length,m:SET.mode,t:Date.now()}:null}).catch(()=>{}); }
 function pushPresence(){ const R=NET.room; if(!R) return; const p={n:PROFILE.n,c:PROFILE.c,hs:NET.host?1:0,vm:VOICE.mic?1:0,a:NET.act,aim:myTurn()&&AIM.c?[AIM.c.dx,AIM.c.dy,AIM.pow]:null}; if(NET.host) p.g=G; R.presence(p).catch(()=>{}); }
 // ---- voice: the two players hear each other; either one can close the mic or the sound at any time ----
 const VOICE={mic:null,sentTo:new Set(),spk:true,els:new Map(),off:null,busy:false};
@@ -602,9 +602,11 @@ async function joinRoom(code,host){ initAudio(); if(!NET.lobby||NET.room) return
 function renderRoom(){ if($('roomOv').hidden) return; const ps=roomPeers().slice(0,2), H=hostPeer();
  $('seats').innerHTML=[0,1].map(s=>{ const p=ps[s]; return `<div class="seat"><b>${p?esc(String(p.presence.n).slice(0,14))+(p.sameTab?' (إنت)':''):'مستني لاعب…'}</b><small>${s===0?'بيبدأ':'التاني'}</small></div>`; }).join('');
  $('roomInfo').textContent=NET.host?'إنت صاحب الأوضة ('+(SET.mode==='snk'?'سنوكر':'بول')+'). ابدأ أول ما صاحبك يدخل.':'مستنيين صاحب الأوضة يبدأ…'+(!H?' (صاحب الأوضة خرج)':'');
- $('startG').hidden=!NET.host; $('startG').disabled=ps.length<2; }
+ $('startG').hidden=!NET.host; $('startG').disabled=ps.length<2;
+ // invited player came in: the match starts by itself
+ if(NET.host&&NET.autoGo&&!G&&ps.length>=2){ NET.autoGo=false; $('startG').onclick(); } }
 $('startG').onclick=()=>{ const ps=roomPeers().slice(0,2); if(ps.length<2) return; G=newGame(SET.mode,ps.map(p=>({peer:p.peer,name:String(p.presence.n).slice(0,14)})),SET.reds); onFresh(); onState(); pushPresence(); announce(); };
-$('leaveR').onclick=()=>leave();
+$('leaveR').onclick=()=>{ NET.autoGo=false; leave(); };
 $('invite').onclick=async()=>{ const base=(location.protocol==='https:'&&location.hostname!=='localhost')?location.origin+location.pathname:'https://adomja1212.github.io/Acc/billiards.html'; const url=base+'?room='+NET.code; try{ await navigator.clipboard.writeText(url); $('invMsg').textContent='اتنسخ! ابعته لصاحبك: '+url; }catch(e){ $('invMsg').textContent=url; } };
 function netTick(dt){ NET.lobT-=dt; if(NET.lobT<=0){ NET.lobT=1.5; announce(); renderLobby(); renderRoom(); if(G&&MODE==='net') hud(); }
  const R=NET.room; if(!R) return; NET.sendT-=dt; if(NET.sendT<=0){ NET.sendT=NET.host?0.2:0.4; pushPresence(); }

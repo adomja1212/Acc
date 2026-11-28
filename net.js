@@ -114,6 +114,8 @@ export function onlinePanel(opts) {
 #onp .empty{opacity:.7;font-size:12px}
 #onp li button{border:0;border-radius:8px;background:#ffb703;color:#2a0f00;font:800 11px Cairo,sans-serif;padding:2px 8px;min-height:26px;flex:none}
 #onp li button:disabled{opacity:.6}
+#onp li em{font-style:normal;font-size:11px;font-weight:800;white-space:nowrap}
+#onp li em.f{color:#5be38a}#onp li em.b{color:#ff9f7a}
 #invCard{position:fixed;z-index:60;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(92vw,380px);background:rgba(34,9,15,.96);border:2px solid #ffb703;border-radius:16px;padding:12px 14px;color:#fff6e6;font:600 15px Cairo,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.5);text-align:center}
 #invCard b{color:#ffd98a}
 #invCard .r{display:flex;gap:8px;margin-top:10px}
@@ -159,8 +161,10 @@ export function onlinePanel(opts) {
     const ppl = L.peers().filter((p) => p.presence && p.presence.pl && typeof p.presence.pl.n === 'string');
     head.textContent = 'أونلاين (' + AD(ppl.length) + ')';
     list.innerHTML = ppl.length ? ppl.map((p) => { const pl = p.presence.pl; const col = COLORS[Math.max(0, Math.min(COLORS.length - 1, pl.c | 0))][0];
-      const sent = sentTo[p.peer] && Date.now() - sentTo[p.peer] < 60000; const btn = INV && !p.sameTab ? `<button data-inv="${esc(p.peer)}" ${sent ? 'disabled' : ''}>${sent ? 'اتبعتت ✓' : 'ادعُ'}</button>` : `<small>${short[pl.game] || ''}</small>`;
-      return `<li><i style="background:${col}"></i><span>${esc(String(pl.n).slice(0, 14))}${p.sameTab ? ' (إنت)' : ''}${INV && !p.sameTab ? `<br><small>${short[pl.game] || ''}</small>` : ''}</span>${btn}</li>`; }).join('') : '<li class="empty">مفيش حد تاني دلوقتي.</li>';
+      // free or in a match: only free players can be invited
+      const busy = pl.pb === 1 || pl.st === 'race';
+      const sent = sentTo[p.peer] && Date.now() - sentTo[p.peer] < 60000; const btn = INV && !p.sameTab && !busy ? `<button data-inv="${esc(p.peer)}" ${sent ? 'disabled' : ''}>${sent ? 'اتبعتت ✓' : 'ادعُ'}</button>` : '';
+      return `<li><i style="background:${col}"></i><span>${esc(String(pl.n).slice(0, 14))}${p.sameTab ? ' (إنت)' : ''}<br>${busy ? '<em class="b">🎮 في ماتش</em>' : '<em class="f">🟢 فاضي</em>'} <small>${short[pl.game] || ''}</small></span>${btn}</li>`; }).join('') : '<li class="empty">مفيش حد تاني دلوقتي.</li>';
   }
   setInterval(render, 2000);
   return { el, render, show: (on) => { el.hidden = !on; if (on) render(); } };
