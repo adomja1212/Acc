@@ -68,6 +68,10 @@ html.rot,html.rot body{overflow:hidden}html.rot body{position:fixed;top:0;left:0
 .slots i.st::before,#tray i.st::before{content:'';position:absolute;inset:0;background:linear-gradient(#f4f1e8 0 26%,transparent 26% 74%,#f4f1e8 74%)}
 .av{width:58px;height:58px;border-radius:12px;display:grid;place-items:center;font-size:32px;border:3px solid #556;background:linear-gradient(#2a3a52,#141d2a);flex:none;transition:box-shadow .2s,border-color .2s}
 .av.on{border-color:#3dff6b;box-shadow:0 0 0 2px #0b3,0 0 18px #3dff6b}
+.vb{width:44px;height:52px;border-radius:12px;border:2px solid #2c3a4c;background:linear-gradient(#1b2531,#0e151d);font-size:22px;flex:none;position:relative}
+.vb.on{border-color:#3dff6b;box-shadow:0 0 12px rgba(61,255,107,.5)}.vb.mute{opacity:.6}
+.vb.mute::after{content:'';position:absolute;left:8px;right:8px;top:50%;height:3px;background:#ff4d4d;transform:rotate(-40deg);border-radius:2px}
+.av{position:relative}.av .mk{position:absolute;bottom:-6px;right:-6px;font-size:15px;background:#0e151d;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;border:2px solid #3dff6b}
 .mid{width:92px;height:58px;border-radius:12px;background:linear-gradient(#1b2531,#0e151d);border:1px solid rgba(255,201,74,.45);display:grid;place-items:center;align-content:center;flex:none}
 .mid b{font:400 28px/1 Lalezar,Cairo;color:var(--sf)}.mid small{font-size:10.5px;opacity:.8;white-space:nowrap;direction:rtl}
 #spin{width:58px;height:58px;border-radius:50%;flex:none;background:radial-gradient(circle at 38% 34%,#fff,#e9e4d6 55%,#b9b3a4);box-shadow:0 0 0 3px #263445,0 4px 12px rgba(0,0,0,.6);position:relative;touch-action:none}
@@ -128,6 +132,7 @@ html.rot,html.rot body{overflow:hidden}html.rot body{position:fixed;top:0;left:0
  <p id="roomInfo"></p>
  <div class="seats" id="seats"></div>
  <button class="go" id="startG">ابدأ</button>
+ <div class="row2"><button class="go ghost" id="rMic">🎤 افتح المايك</button><button class="go ghost" id="rSpk">🔊 صوت صاحبك</button></div>
  <div class="row2"><button class="go ghost" id="invite">انسخ رابط الدعوة</button><button class="go ghost" id="leaveR">اخرج</button></div>
  <p id="invMsg" class="hint" style="overflow-wrap:anywhere"></p>
 </div></div></div>
@@ -135,6 +140,7 @@ html.rot,html.rot body{overflow:hidden}html.rot body{position:fixed;top:0;left:0
 <div id="game" hidden>
  <div id="top">
   <button class="ib" id="bMenu" aria-label="القايمة">☰</button>
+  <button class="vb" id="vMic" hidden aria-label="المايك">🎤</button><button class="vb" id="vSpk" hidden aria-label="الصوت">🔊</button>
   <div class="side" id="sd0"><div class="nb"><b id="nm0"></b></div><div class="slots" id="sl0"></div></div>
   <div class="av" id="av0"></div>
   <div class="mid"><b id="scr">٠ - ٠</b><small id="midS"></small></div>
@@ -443,7 +449,7 @@ function afterSettle(){ if(G.over){ setTimeout(showEnd,700); return; } AIM.c=nul
 function defaultAim(){ const c=cueBall(); if(!c) return; const tg=legalTargets(G).map(id=>G.balls.find(b=>b[0]===id)).filter(b=>b&&b[3]); let t=null,bd=1e9; for(const b of tg){ const d=Math.hypot(b[1]-c[1],b[2]-c[2]); if(d<bd){ bd=d; t=b; } } if(t) setAim(t[1]-c[1],t[2]-c[2]); }
 function ballIcon(id,cls=''){ const c=G.mode==='snk'?(id<100?'#c81e28':SNKC[id]):POOLC[id>8?id-8:id]; return `<i class="b ${G.mode==='pool'&&id>8?'st':''} ${cls}" style="background:${c}">${G.mode==='pool'?`<b>${id}</b>`:''}</i>`; }
 function hud(){ if(!G) return; const me=mySeat();
- for(let i=0;i<2;i++){ const p=G.players[i]||{name:'—'}; $('av'+i).classList.toggle('on',G.turn===i&&!G.over); $('av'+i).textContent=p.bot?'🤖':(MODE!=='two'&&i===me)?'😎':'🙂'; $('av'+i).style.background=i?'linear-gradient(#2a4a7a,#142640)':'linear-gradient(#7a4a1a,#40220a)';
+ voiceUI(); for(let i=0;i<2;i++){ const p=G.players[i]||{name:'—'}; $('av'+i).classList.toggle('on',G.turn===i&&!G.over); $('av'+i).textContent=p.bot?'🤖':(MODE!=='two'&&i===me)?'😎':'🙂'; if(MODE==='net'){ const pr=roomPeers().find(q=>q.peer===p.peer); const talk=pr&&(pr.sameTab?!!VOICE.mic:pr.presence.vm===1); if(talk) $('av'+i).insertAdjacentHTML('beforeend','<span class="mk">🎤</span>'); } $('av'+i).style.background=i?'linear-gradient(#2a4a7a,#142640)':'linear-gradient(#7a4a1a,#40220a)';
   let sub=''; if(G.mode==='pool'&&G.groups[i]) sub=G.groups[i]==='S'?'١-٧':'٩-١٥';
   $('nm'+i).parentNode.innerHTML=`<b id="nm${i}">${esc(String(p.name).slice(0,14))}</b>${sub?`<small>${sub}</small>`:''}`;
   let sl=''; if(G.mode==='pool'){ const g=G.groups[i]; if(g){ const ids=g==='S'?[1,2,3,4,5,6,7]:[9,10,11,12,13,14,15]; sl=ids.map(id=>ballIcon(id,G.balls.some(b=>b[0]===id&&b[3])?'dim':'')).join(''); } else sl='<i></i>'.repeat(7); }
@@ -460,7 +466,7 @@ $('toLobby').onclick=()=>{ $('endOv').hidden=true; leave(); };
 function askConfirm(t,q,yes){ $('cfT').textContent=t; $('cfQ').textContent=q; $('confirm').hidden=false; $('cfYes').onclick=()=>{ $('confirm').hidden=true; yes(); }; }
 $('cfNo').onclick=()=>$('confirm').hidden=true;
 $('bExit').onclick=()=>{ $('menuPop').hidden=true; }; $('bExit').addEventListener('click',()=>askConfirm('خروج','هل تريد الخروج من الجولة؟',leave));
-function leave(){ G=null; LIVE=null; clearBalls(); if(NET.room){ const r=NET.room; NET.room=null; NET.host=false; try{ r.leave(); }catch(e){} } MODE='cpu'; show('lobby'); renderLobby(); }
+function leave(){ voiceLeave(); G=null; LIVE=null; clearBalls(); if(NET.room){ const r=NET.room; NET.room=null; NET.host=false; try{ r.leave(); }catch(e){} } MODE='cpu'; show('lobby'); renderLobby(); }
 $('toHub').onclick=()=>{ location.href='index.html'; };
 
 // ================= aiming with a finger or the mouse =================
@@ -549,7 +555,30 @@ const OP=onlinePanel({getLobby:()=>NET.lobby,getName:()=>PROFILE.n,setName:n=>{ 
 function roomPeers(){ return NET.room?NET.room.peers().filter(p=>p.presence&&typeof p.presence.n==='string'):[]; }
 function hostPeer(){ return roomPeers().find(p=>p.presence.hs===1)||null; }
 function announce(){ if(!NET.lobby) return; NET.lobby.presence({pl:{n:PROFILE.n,c:PROFILE.c,st:NET.room?'wait':'lobby',game:'bil',code:NET.room?NET.code:null},bopen:NET.host&&(!G||G.over)?{code:NET.code,n:PROFILE.n,k:roomPeers().length,m:SET.mode,t:Date.now()}:null}).catch(()=>{}); }
-function pushPresence(){ const R=NET.room; if(!R) return; const p={n:PROFILE.n,c:PROFILE.c,hs:NET.host?1:0,a:NET.act,aim:myTurn()&&AIM.c?[AIM.c.dx,AIM.c.dy,AIM.pow]:null}; if(NET.host) p.g=G; R.presence(p).catch(()=>{}); }
+function pushPresence(){ const R=NET.room; if(!R) return; const p={n:PROFILE.n,c:PROFILE.c,hs:NET.host?1:0,vm:VOICE.mic?1:0,a:NET.act,aim:myTurn()&&AIM.c?[AIM.c.dx,AIM.c.dy,AIM.pow]:null}; if(NET.host) p.g=G; R.presence(p).catch(()=>{}); }
+// ---- voice: the two players hear each other; either one can close the mic or the sound at any time ----
+const VOICE={mic:null,sentTo:new Set(),spk:true,els:new Map(),off:null,busy:false};
+function voiceNote(t){ if(!$('roomOv').hidden) $('invMsg').textContent=t; else if(G){ G.msg=t; $('msg').textContent=t; } }
+function voiceUI(){ const on=!!(MODE==='net'&&NET.room&&NET.room.streamTo);
+ for(const id of ['vMic','vSpk']) $(id).hidden=!on; for(const id of ['rMic','rSpk']) $(id).hidden=!on; if(!on) return;
+ $('vMic').classList.toggle('on',!!VOICE.mic); $('vMic').classList.toggle('mute',!VOICE.mic); $('vSpk').classList.toggle('mute',!VOICE.spk);
+ $('rMic').textContent=VOICE.mic?'🎤 اقفل المايك':'🎤 افتح المايك'; $('rSpk').textContent=VOICE.spk?'🔊 صوت صاحبك شغال':'🔇 صوت صاحبك مقفول'; }
+function voiceSync(){ const R=NET.room; if(!R||!R.streamTo){ voiceUI(); return; } const mates=new Set(roomPeers().filter(p=>!p.sameTab).map(p=>p.peer));
+ if(VOICE.mic){ const add=[...mates].filter(id=>!VOICE.sentTo.has(id)), rem=[...VOICE.sentTo].filter(id=>!mates.has(id)); if(add.length) R.streamTo(VOICE.mic,add); if(rem.length) R.unstreamTo(VOICE.mic,rem); VOICE.sentTo=new Set(mates); }
+ VOICE.els.forEach((a,id)=>{ a.muted=!VOICE.spk||!mates.has(id); if(!a.muted&&a.paused) a.play().catch(()=>{}); }); voiceUI(); }
+function voiceJoin(r){ if(!r.onStream){ voiceUI(); return; } VOICE.off=r.onStream((stream,id)=>{ let a=VOICE.els.get(id);
+  if(!stream){ if(a){ a.srcObject=null; a.remove(); VOICE.els.delete(id); } return; }
+  if(!a){ a=document.createElement('audio'); a.autoplay=true; a.setAttribute('playsinline',''); a.muted=true; document.body.appendChild(a); VOICE.els.set(id,a); }
+  a.srcObject=stream; voiceSync(); a.play().catch(()=>{}); }); voiceUI(); }
+function micOff(){ const R=NET.room; if(VOICE.mic){ if(R&&R.unstreamTo&&VOICE.sentTo.size) R.unstreamTo(VOICE.mic,[...VOICE.sentTo]); VOICE.mic.getTracks().forEach(t=>t.stop()); } VOICE.mic=null; VOICE.sentTo=new Set(); voiceUI(); pushPresence(); }
+async function micOn(){ if(VOICE.mic||VOICE.busy) return; if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ voiceNote('المايك مش متاح هنا.'); return; }
+ VOICE.busy=true; try{ VOICE.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false}); VOICE.sentTo=new Set(); if(!NET.room){ micOff(); return; } voiceSync(); pushPresence(); }
+ catch(e){ VOICE.mic=null; voiceNote(window.Capacitor?'مقدرناش نفتح المايك. اسمح للتطبيق يستخدم المايك.':'مقدرناش نفتح المايك. اسمح للصفحة تستخدم المايك.'); }
+ finally{ VOICE.busy=false; voiceUI(); } }
+function voiceLeave(){ micOff(); if(VOICE.off){ VOICE.off(); VOICE.off=null; } VOICE.els.forEach(a=>{ a.srcObject=null; a.remove(); }); VOICE.els.clear(); voiceUI(); }
+const micToggle=()=>{ initAudio(); if(VOICE.mic) micOff(); else micOn(); }, spkToggle=()=>{ VOICE.spk=!VOICE.spk; voiceSync(); };
+$('vMic').onclick=micToggle; $('rMic').onclick=micToggle; $('vSpk').onclick=spkToggle; $('rSpk').onclick=spkToggle;
+addEventListener('pointerdown',()=>{ VOICE.els.forEach(a=>{ if(!a.muted&&a.paused) a.play().catch(()=>{}); }); },{capture:true});
 let aimT=0; function sendAim(){ if(MODE==='net'&&performance.now()-aimT>140){ aimT=performance.now(); pushPresence(); } }
 function renderLobby(){ if($('lobby').hidden) return; if(!NET.lobby){ $('lobStat').textContent=NET.off?'مش متصل بالنت. تقدر تلعب ضد الكمبيوتر أو مع صاحبك على نفس الموبايل.':'بنوصل…'; $('rooms').innerHTML='<li class="empty">—</li>'; return; }
  $('lobStat').textContent='العب مع صاحبك أونلاين، أو ادعي أي حد أونلاين من القايمة اللي على الجنب.';
@@ -558,7 +587,7 @@ function renderLobby(){ if($('lobby').hidden) return; if(!NET.lobby){ $('lobStat
 $('rooms').onclick=e=>{ const b=e.target.closest('button[data-code]'); if(b&&!b.disabled) joinRoom(b.dataset.code,false); };
 $('quick').onclick=()=>{ const b=document.querySelector('#rooms button[data-code]:not(:disabled)'); if(b) joinRoom(b.dataset.code,false); else joinRoom('bil-'+Math.random().toString(36).slice(2,8),true); };
 $('newRoom').onclick=()=>joinRoom('bil-'+Math.random().toString(36).slice(2,8),true);
-async function joinRoom(code,host){ initAudio(); if(!NET.lobby||NET.room) return; try{ const r=await NET.lobby.join(code); NET.room=r; NET.code=code; NET.host=host; NET.seenAct={}; MODE='net'; G=null; r.onPeers(()=>renderRoom(),()=>leave()); show('roomOv'); renderRoom(); pushPresence(); announce(); }catch(e){ $('lobStat').textContent='مقدرناش ندخل الأوضة دي.'; } }
+async function joinRoom(code,host){ initAudio(); if(!NET.lobby||NET.room) return; try{ const r=await NET.lobby.join(code); NET.room=r; NET.code=code; NET.host=host; NET.seenAct={}; MODE='net'; G=null; r.onPeers(()=>{ renderRoom(); voiceSync(); if(G) hud(); },()=>leave()); voiceJoin(r); show('roomOv'); renderRoom(); pushPresence(); announce(); }catch(e){ $('lobStat').textContent='مقدرناش ندخل الأوضة دي.'; } }
 function renderRoom(){ if($('roomOv').hidden) return; const ps=roomPeers().slice(0,2), H=hostPeer();
  $('seats').innerHTML=[0,1].map(s=>{ const p=ps[s]; return `<div class="seat"><b>${p?esc(String(p.presence.n).slice(0,14))+(p.sameTab?' (إنت)':''):'مستني لاعب…'}</b><small>${s===0?'بيبدأ':'التاني'}</small></div>`; }).join('');
  $('roomInfo').textContent=NET.host?'إنت صاحب الأوضة ('+(SET.mode==='snk'?'سنوكر':'بول')+'). ابدأ أول ما صاحبك يدخل.':'مستنيين صاحب الأوضة يبدأ…'+(!H?' (صاحب الأوضة خرج)':'');
@@ -566,7 +595,7 @@ function renderRoom(){ if($('roomOv').hidden) return; const ps=roomPeers().slice
 $('startG').onclick=()=>{ const ps=roomPeers().slice(0,2); if(ps.length<2) return; G=newGame(SET.mode,ps.map(p=>({peer:p.peer,name:String(p.presence.n).slice(0,14)})),SET.reds); onFresh(); onState(); pushPresence(); announce(); };
 $('leaveR').onclick=()=>leave();
 $('invite').onclick=async()=>{ const base=(location.protocol==='https:'&&location.hostname!=='localhost')?location.origin+location.pathname:'https://adomja1212.github.io/Acc/billiards.html'; const url=base+'?room='+NET.code; try{ await navigator.clipboard.writeText(url); $('invMsg').textContent='اتنسخ! ابعته لصاحبك: '+url; }catch(e){ $('invMsg').textContent=url; } };
-function netTick(dt){ NET.lobT-=dt; if(NET.lobT<=0){ NET.lobT=1.5; announce(); renderLobby(); renderRoom(); }
+function netTick(dt){ NET.lobT-=dt; if(NET.lobT<=0){ NET.lobT=1.5; announce(); renderLobby(); renderRoom(); if(G&&MODE==='net') hud(); }
  const R=NET.room; if(!R) return; NET.sendT-=dt; if(NET.sendT<=0){ NET.sendT=NET.host?0.2:0.4; pushPresence(); }
  NET.aim=null;
  for(const p of roomPeers()){ if(p.sameTab) continue; const P=p.presence;
@@ -577,7 +606,7 @@ function netTick(dt){ NET.lobT-=dt; if(NET.lobT<=0){ NET.lobT=1.5; announce(); r
 // boot
 (async()=>{ show('lobby'); const L=await getLobby(); if(!L){ NET.off=true; renderLobby(); return; } NET.lobby=L; L.onPeers(()=>renderLobby(),()=>{}); announce(); renderLobby();
  const inv=new URLSearchParams(location.search).get('room'); if(inv&&/^bil-[a-z0-9]{4,10}$/.test(inv)) joinRoom(inv,false); })();
-if(/[?&]debug=1/.test(location.search)) window.__bil={NET,AIM,SPIN,CAM,newSim,stepSim,get G(){ return G; },set G(v){ G=v; },doShot,simulate,makeTable,rack,bestShot,applyRules,get MODE_T(){ return MODE_T; },onFresh,onState,get LIVE(){ return LIVE; }};
+if(/[?&]debug=1/.test(location.search)) window.__bil={NET,AIM,SPIN,CAM,newSim,stepSim,hud:()=>hud(),roomPeers:()=>roomPeers(),get MODE(){ return MODE; },get G(){ return G; },set G(v){ G=v; },doShot,simulate,makeTable,rack,bestShot,applyRules,get MODE_T(){ return MODE_T; },onFresh,onState,get LIVE(){ return LIVE; }};
 </script>
 </body>
 </html>
