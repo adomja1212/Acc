@@ -269,3 +269,14 @@
 الإجمالي / الرصيد|Total / balance|Total / saldo
 إجمالي كل حساب من حسابات العملاء|Total of each customer account|Total de cada cuenta de clientes
 إجمالي كل حساب من حسابات الموردين|Total of each supplier account|Total de cada cuenta de proveedores
+تقرير الحسابات (تفصيلي / إجمالي / بالفترة والشهر والتاريخ)|Accounts report (detailed / summary / by period, month and date)|Informe de cuentas (detallado / resumen / por período, mes y fecha)
+إجمالي|Summary|Resumen
+إجمالي بالحسابات الفرعية|Summary by sub-accounts|Resumen por subcuentas
+حسب التاريخ (يومي)|By date (daily)|Por fecha (diario)
+— كل الشهور (حسب الفترة) —|— All months (by period) —|— Todos los meses (según período) —
+أول الفترة مدين|Opening debit|Débito inicial
+أول الفترة دائن|Opening credit|Crédito inicial
+آخر الفترة مدين|Closing debit|Débito final
+آخر الفترة دائن|Closing credit|Crédito final
+عدد القيود|Entries|Asientos
+صافي الحركة|Net movement|Movimiento neto
