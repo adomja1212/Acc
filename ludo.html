@@ -339,7 +339,8 @@ $('emoBar').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; $('e
 function showEmo(seat,e){ const card=document.querySelector(`.pc[data-s="${seat}"]`); if(!card) return; const d=document.createElement('div'); d.className='emo'; d.textContent=e; const r=card.getBoundingClientRect(), w=$('boardWrap').getBoundingClientRect(); d.style.left=(r.left-w.left+20)+'px'; d.style.top=(r.top-w.top-30)+'px'; $('boardWrap').appendChild(d); setTimeout(()=>d.remove(),2300); }
 
 // ================= online rooms =================
-const OP=onlinePanel({getLobby:()=>NET.lobby,getName:()=>PROFILE.n,setName:n=>{ PROFILE.n=n; saveProfile(n,null); announce(); }});
+const OP=onlinePanel({getLobby:()=>NET.lobby,getName:()=>PROFILE.n,setName:n=>{ PROFILE.n=n; saveProfile(n,null); announce(); },
+ invite:{game:'ludo',label:'لودو',make:async()=>{ if(!NET.room) await joinRoom('ludo-'+Math.random().toString(36).slice(2,8),true); return NET.code; },accept:code=>{ if(NET.room) leave(); joinRoom(code,false); }}});
 function roomPeers(){ return NET.room?NET.room.peers().filter(p=>p.presence&&typeof p.presence.n==='string'):[]; }
 function hostPeer(){ return roomPeers().find(p=>p.presence.hs===1)||null; }
 function announce(){ if(!NET.lobby) return; NET.lobby.presence({pl:{n:PROFILE.n,c:PROFILE.c,st:NET.room?'wait':'lobby',game:'ludo',code:NET.room?NET.code:null},lopen:NET.host&&(!G||G.over)?{code:NET.code,n:PROFILE.n,k:roomPeers().length,t:Date.now()}:null}).catch(()=>{}); }

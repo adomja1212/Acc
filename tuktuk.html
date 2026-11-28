@@ -1433,7 +1433,8 @@ function setupUI(){
  $('pname').oninput=e=>{ setName(e.target.value); $('netName').value=e.target.value; };
  try{ NET.name=localStorage.getItem('tuk-name')||''; }catch(er){} $('pname').value=NET.name;
  // your name and who's online: a small side panel on the menu
- OP=onlinePanel({getLobby:()=>NET.lobby||null,getName:()=>NET.name,setName:n=>{ setName(n); $('pname').value=NET.name; $('netName').value=NET.name; try{ lobbyMe(); }catch(er){} }});
+ OP=onlinePanel({getLobby:()=>NET.lobby||null,getName:()=>NET.name,setName:n=>{ setName(n); $('pname').value=NET.name; $('netName').value=NET.name; try{ lobbyMe(); }catch(er){} },
+ invite:{game:'tuk',label:'سباق التوكتوك',make:async()=>{ if(!NET.room) await netJoin('tuk-'+Math.random().toString(36).slice(2,8),true); $('net').hidden=false; renderNet(); return NET.code; },accept:async code=>{ if(NET.room) await netLeave(); $('net').hidden=false; renderNet(); netJoin(code,false); }}});
  OP.show(state==='menu');
  if(isTouch) $('steerRow').hidden=false;
  $('steer').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.v==='tilt') enableTilt(); else setSteer('btn'); };

@@ -88,7 +88,10 @@ export function myProfile() {
 export function saveProfile(n, c) {
   try { if (n != null) localStorage.setItem('tuk-name', String(n).trim().slice(0, 14)); if (c != null) localStorage.setItem('tuk-color', c); } catch (e) {}
 }
-export const GAME_NAMES = { hub: 'في القايمة', tuk: 'في سباق التوكتوك', war: 'في حرب شوارع', ludo: 'في لودو', color: 'بيلوّن' };
+export const GAME_NAMES = { hub: 'في القايمة', tuk: 'في سباق التوكتوك', war: 'في حرب شوارع', ludo: 'في لودو', color: 'بيلوّن', bil: 'في البلياردو' };
+// where an invitation to each game opens
+const INVITE_URL = { bil: 'billiards.html?room=', ludo: 'ludo.html?room=', tuk: 'tuktuk.html?race=' };
+const INVITE_NAME = { bil: 'بلياردو', ludo: 'لودو', tuk: 'سباق التوكتوك' };
 
 // Small side panel shown on each game's main menu: your name (editable) and who's online right now.
 // opts: { getLobby: () => lobby|null, getName: () => string, setName: (n) => void, myColor: () => index }
@@ -108,7 +111,14 @@ export function onlinePanel(opts) {
 #onp li i{width:9px;height:9px;border-radius:50%;flex:none}
 #onp li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
 #onp li small{opacity:.7;font-size:11px;white-space:nowrap}
-#onp .empty{opacity:.7;font-size:12px}`;
+#onp .empty{opacity:.7;font-size:12px}
+#onp li button{border:0;border-radius:8px;background:#ffb703;color:#2a0f00;font:800 11px Cairo,sans-serif;padding:2px 8px;min-height:26px;flex:none}
+#onp li button:disabled{opacity:.6}
+#invCard{position:fixed;z-index:60;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(92vw,380px);background:rgba(34,9,15,.96);border:2px solid #ffb703;border-radius:16px;padding:12px 14px;color:#fff6e6;font:600 15px Cairo,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.5);text-align:center}
+#invCard b{color:#ffd98a}
+#invCard .r{display:flex;gap:8px;margin-top:10px}
+#invCard button{flex:1;border:0;border-radius:10px;font:800 16px Cairo,sans-serif;padding:8px 0;min-height:44px}
+#invCard .y{background:#22c3b5;color:#062b28}#invCard .n{background:rgba(255,255,255,.14);color:#fff}`;
   document.head.appendChild(css);
   const el = document.createElement('aside');
   el.id = 'onp';
@@ -124,7 +134,23 @@ export function onlinePanel(opts) {
   inp.value = opts.getName();
   inp.oninput = () => { const v = inp.value.trim().slice(0, 14); if (v) opts.setName(v); };
   inp.onblur = () => { inp.value = opts.getName(); };
-  const short = { hub: 'في القايمة', tuk: 'سباق التوكتوك', war: 'حرب شوارع', ludo: 'لودو', color: 'تلوين' };
+  const short = { hub: 'في القايمة', tuk: 'سباق التوكتوك', war: 'حرب شوارع', ludo: 'لودو', color: 'تلوين', bil: 'بلياردو' };
+  // ---- invitations: anyone online can invite anyone online to the game they are in ----
+  const INV = opts.invite || null; const seenInv = new Set(); let sentTo = {}, invClear = null;
+  list.addEventListener('click', async (e) => { const b = e.target.closest('button[data-inv]'); const L = opts.getLobby(); if (!b || !INV || !L) return; b.disabled = true; b.textContent = '…';
+    try { const code = await INV.make(); if (!code) throw 0; const to = b.dataset.inv; sentTo[to] = Date.now();
+      await L.presence({ inv: { to, g: INV.game, code, n: opts.getName(), k: Math.random().toString(36).slice(2, 8) } });
+      clearTimeout(invClear); invClear = setTimeout(() => { L.presence({ inv: null }).catch(() => {}); }, 60000); render(); } catch (er) { b.disabled = false; b.textContent = 'ادعُ'; } });
+  function showInvite(from, inv) { let c = document.getElementById('invCard'); if (c) c.remove(); c = document.createElement('div'); c.id = 'invCard'; c.setAttribute('role', 'alertdialog');
+    c.innerHTML = `📨 <b>${esc(String(inv.n || 'حد').slice(0, 14))}</b> بيدعوك تلعب <b>${esc(INVITE_NAME[inv.g] || 'معاه')}</b><div class="r"><button class="y">يلا نلعب</button><button class="n">مش دلوقتي</button></div>`;
+    document.body.appendChild(c); const t = setTimeout(() => c.remove(), 30000);
+    c.querySelector('.n').onclick = () => { clearTimeout(t); c.remove(); };
+    c.querySelector('.y').onclick = () => { clearTimeout(t); c.remove(); if (INV && INV.game === inv.g && INV.accept) INV.accept(inv.code); else location.href = INVITE_URL[inv.g] + encodeURIComponent(inv.code); };
+    try { const C = new (window.AudioContext || window.webkitAudioContext)(); const o = C.createOscillator(), g = C.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(0.15, C.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, C.currentTime + 0.4); o.connect(g); g.connect(C.destination); o.start(); o.stop(C.currentTime + 0.45); } catch (er) {} }
+  function checkInvites() { const L = opts.getLobby(); if (!L) return; const all = L.peers(); const me = all.find((p) => p.sameTab); if (!me) return;
+    for (const p of all) { if (p.sameTab || !p.presence) continue; const inv = p.presence.inv; if (!inv || typeof inv !== 'object' || inv.to !== me.peer || !INVITE_URL[inv.g] || typeof inv.code !== 'string' || !/^[a-z]{3,4}-[a-z0-9]{4,10}$/.test(inv.code)) continue;
+      const key = p.peer + inv.k; if (seenInv.has(key)) continue; seenInv.add(key); showInvite(p, inv); } }
+  setInterval(checkInvites, 1000);
   function render() {
     if (el.hidden) return;
     if (document.activeElement !== inp) inp.value = opts.getName();
@@ -133,7 +159,8 @@ export function onlinePanel(opts) {
     const ppl = L.peers().filter((p) => p.presence && p.presence.pl && typeof p.presence.pl.n === 'string');
     head.textContent = 'أونلاين (' + AD(ppl.length) + ')';
     list.innerHTML = ppl.length ? ppl.map((p) => { const pl = p.presence.pl; const col = COLORS[Math.max(0, Math.min(COLORS.length - 1, pl.c | 0))][0];
-      return `<li><i style="background:${col}"></i><span>${esc(String(pl.n).slice(0, 14))}${p.sameTab ? ' (إنت)' : ''}</span><small>${short[pl.game] || ''}</small></li>`; }).join('') : '<li class="empty">مفيش حد تاني دلوقتي.</li>';
+      const sent = sentTo[p.peer] && Date.now() - sentTo[p.peer] < 60000; const btn = INV && !p.sameTab ? `<button data-inv="${esc(p.peer)}" ${sent ? 'disabled' : ''}>${sent ? 'اتبعتت ✓' : 'ادعُ'}</button>` : `<small>${short[pl.game] || ''}</small>`;
+      return `<li><i style="background:${col}"></i><span>${esc(String(pl.n).slice(0, 14))}${p.sameTab ? ' (إنت)' : ''}${INV && !p.sameTab ? `<br><small>${short[pl.game] || ''}</small>` : ''}</span>${btn}</li>`; }).join('') : '<li class="empty">مفيش حد تاني دلوقتي.</li>';
   }
   setInterval(render, 2000);
   return { el, render, show: (on) => { el.hidden = !on; if (on) render(); } };
