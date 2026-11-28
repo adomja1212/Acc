@@ -280,3 +280,5 @@
 آخر الفترة دائن|Closing credit|Crédito final
 عدد القيود|Entries|Asientos
 صافي الحركة|Net movement|Movimiento neto
+حساب غير مسموح للخزينة|Account not allowed for this cashbox|Cuenta no permitida para esta caja
+تستلم من خزينة أو بنك أو عهدة فقط (تحويل)|receives only from a cashbox, bank or custody (transfer)|solo recibe de una caja, banco o custodia (transferencia)
