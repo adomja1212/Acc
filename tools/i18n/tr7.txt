@@ -282,3 +282,10 @@
 صافي الحركة|Net movement|Movimiento neto
 حساب غير مسموح للخزينة|Account not allowed for this cashbox|Cuenta no permitida para esta caja
 تستلم من خزينة أو بنك أو عهدة فقط (تحويل)|receives only from a cashbox, bank or custody (transfer)|solo recibe de una caja, banco o custodia (transferencia)
+لا تستلم من العملاء — تحصيل العملاء على خزينة الإيرادات|does not receive from customers — customer collections go to the revenue cashbox|no recibe de clientes — los cobros de clientes van a la caja de ingresos
+لا تصرف للعملاء|does not pay customers|no paga a clientes
+حساب رئيسي — اختر حساباً فرعياً تحته|is a parent account — choose a sub-account under it|es una cuenta principal — elija una subcuenta
+موجود في الدليل لكنه غير مسموح في|exists in the chart but is not allowed in|existe en el plan pero no está permitido en
+هنا|here|aquí
+حساب رئيسي وليس فرعياً|Parent account, not a sub-account|Cuenta principal, no subcuenta
+حساب غير مسموح هنا|Account not allowed here|Cuenta no permitida aquí
