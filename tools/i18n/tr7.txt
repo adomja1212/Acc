@@ -292,3 +292,7 @@
 مثال — يُتجاهل عند الاستيراد|Example — ignored on import|Ejemplo — se ignora al importar
 ملاحظة النموذج|Template note|Nota de plantilla
 مثال — عدّل أو احذف هذا الصف|Example — edit or delete this row|Ejemplo — edite o elimine esta fila
+رفض المحدد|Reject selected|Rechazar seleccionados
+رفض الكل|Reject all|Rechazar todo
+سبب الرفض (يظهر لمن أنشأ المستندات)|Rejection reason (shown to the documents' creators)|Motivo del rechazo (visible para quienes crearon los documentos)
+تم رفض # مستند|# documents rejected|# documentos rechazados
