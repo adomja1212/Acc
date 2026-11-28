@@ -76,7 +76,7 @@ textarea{width:100%;min-height:150px;font:600 14px Cairo,sans-serif;padding:10px
  <span class="lbl">سنّك</span><div class="grid" id="ages"></div>
  <span class="lbl">الأسئلة عن</span><div class="grid" id="cats"></div>
  <button class="go" id="start">ابدأ 🚀</button>
- <p class="hint">٢٠ سؤال بيتغيروا كل جولة، ولكل سؤال وقت. الإجابة اللي بتختارها مش بترجع فيها.</p>
+ <p class="hint">٢٠ سؤال بيتغيروا كل جولة، ولكل سؤال ١٠ ثواني، ولو الوقت خلص بتتحسب غلط ويجي اللي بعده. الإجابة اللي بتختارها مش بترجع فيها.</p>
  <div class="foot"><button id="openVerify">للمسؤول: تأكد من نتيجة حد</button></div>
 </div></div></section>
 
@@ -131,7 +131,7 @@ const NTFY_TOPIC='jawab-wiksab-elsawah-q7m2k9x4';
 const CERT_KEY='jawab-w-iksab::elsawah::2026::k7Qm9vX2';
 
 // ================= questions: [question, right answer, three wrong ones] =================
-const AGES=[{id:1,n:'٥ - ٨ سنين',t:30},{id:2,n:'٩ - ١٢ سنة',t:25},{id:3,n:'١٣ - ١٦ سنة',t:22},{id:4,n:'١٧ - ٢٠ سنة',t:20},{id:5,n:'أكبر من ٢٠',t:20}];
+const AGES=[{id:1,n:'٥ - ٨ سنين',t:10},{id:2,n:'٩ - ١٢ سنة',t:10},{id:3,n:'١٣ - ١٦ سنة',t:10},{id:4,n:'١٧ - ٢٠ سنة',t:10},{id:5,n:'أكبر من ٢٠',t:10}];
 const CATS=[{id:'mix',n:'كل حاجة',i:'🎲'},{id:'din',n:'الدين',i:'🕌'},{id:'geo',n:'الجغرافيا',i:'🌍'},{id:'his',n:'التاريخ',i:'🏛️'},{id:'en',n:'الإنجليزي',i:'🔤'},{id:'ar',n:'العربي',i:'📖'},{id:'math',n:'الحساب',i:'➗'}];
 const Q={
  din:{
@@ -256,11 +256,11 @@ function ask(){ const it=G.qs[G.i], [q,...ans]=it.q, right=ans[0]; const order=s
  $('qcat').textContent=catName(it.c)+' · سؤال '+AD(G.i+1)+' من '+AD(G.qs.length); $('qtext').innerHTML=q;
  $('prog').innerHTML=G.qs.map((_,k)=>`<i class="${k<G.i?(G.marks[k]?'ok':'bad'):k===G.i?'now':''}"></i>`).join('');
  $('ans').innerHTML=order.map((o,k)=>`<button data-ok="${o.ok?1:0}"><b>${'أبجد'[k]}</b><span>${o.a}</span></button>`).join('');
- tMax=(AGES.find(a=>a.id===G.age)||{t:20}).t; tLeft=tMax; drawTimer(); clearInterval(tick); tick=setInterval(()=>{ tLeft-=0.1; drawTimer(); if(tLeft<=0) answer(null); },100); }
+ tMax=10; tLeft=tMax; drawTimer(); clearInterval(tick); tick=setInterval(()=>{ tLeft-=0.1; drawTimer(); if(tLeft<=0) answer(null); },100); }
 function drawTimer(){ $('timer').style.setProperty('--t',Math.max(0,tLeft/tMax)); $('tnum').textContent=AD(Math.max(0,Math.ceil(tLeft))); }
 $('ans').onclick=e=>{ const b=e.target.closest('button'); if(b&&!b.disabled) answer(b); };
 function answer(b){ clearInterval(tick); const btns=[...$('ans').querySelectorAll('button')]; btns.forEach(x=>x.disabled=true); const ok=!!(b&&b.dataset.ok==='1');
- btns.forEach(x=>{ if(x.dataset.ok==='1') x.classList.add('ok'); }); if(b&&!ok) b.classList.add('bad');
+ btns.forEach(x=>{ if(x.dataset.ok==='1') x.classList.add('ok'); }); if(b&&!ok) b.classList.add('bad'); if(!b) $('tnum').textContent='⏰';
  G.marks[G.i]=ok; if(ok){ G.right++; snd([660,880]); } else snd([220,170],'sawtooth');
  setTimeout(()=>{ G.i++; if(G.i<G.qs.length) ask(); else finish(); },ok?900:1600); }
 $('quit').onclick=()=>{ clearInterval(tick); show('home'); };
