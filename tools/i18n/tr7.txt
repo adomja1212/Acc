@@ -289,3 +289,6 @@
 هنا|here|aquí
 حساب رئيسي وليس فرعياً|Parent account, not a sub-account|Cuenta principal, no subcuenta
 حساب غير مسموح هنا|Account not allowed here|Cuenta no permitida aquí
+مثال — يُتجاهل عند الاستيراد|Example — ignored on import|Ejemplo — se ignora al importar
+ملاحظة النموذج|Template note|Nota de plantilla
+مثال — عدّل أو احذف هذا الصف|Example — edit or delete this row|Ejemplo — edite o elimine esta fila
