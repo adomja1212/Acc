@@ -28,7 +28,9 @@ await build({
 // «ألعاب جماعية» only needs the game icons; Street War is its own app with its own copy of everything else
 const WAR_ONLY = process.argv.includes('--with-war');
 if (WAR_ONLY) fs.cpSync(path.join(root, 'assets'), path.join(out, 'assets'), { recursive: true });
-else fs.cpSync(path.join(root, 'assets/icons'), path.join(out, 'assets/icons'), { recursive: true });
+else { fs.cpSync(path.join(root, 'assets/icons'), path.join(out, 'assets/icons'), { recursive: true });
+  // the real sports car for the tuk-tuk race
+  fs.mkdirSync(path.join(out, 'assets/models'), { recursive: true }); fs.copyFileSync(path.join(root, 'assets/models/car-sport.glb'), path.join(out, 'assets/models/car-sport.glb')); }
 
 const fontDir = path.join(out, 'fonts');
 fs.mkdirSync(path.join(fontDir, 'files'), { recursive: true });
