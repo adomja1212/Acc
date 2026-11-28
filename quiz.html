@@ -76,7 +76,7 @@ textarea{width:100%;min-height:150px;font:600 14px Cairo,sans-serif;padding:10px
  <span class="lbl">سنّك</span><div class="grid" id="ages"></div>
  <span class="lbl">الأسئلة عن</span><div class="grid" id="cats"></div>
  <button class="go" id="start">ابدأ 🚀</button>
- <p class="hint">١٠ أسئلة، ولكل سؤال وقت. الإجابة اللي بتختارها مش بترجع فيها.</p>
+ <p class="hint">٢٠ سؤال بيتغيروا كل جولة، ولكل سؤال وقت. الإجابة اللي بتختارها مش بترجع فيها.</p>
  <div class="foot"><button id="openVerify">للمسؤول: تأكد من نتيجة حد</button></div>
 </div></div></section>
 
@@ -100,7 +100,7 @@ textarea{width:100%;min-height:150px;font:600 14px Cairo,sans-serif;padding:10px
    <button class="go alt" id="mkCert">اعمل شهادتي</button>
    <div id="certBox" hidden>
     <p style="margin:8px 0 0">رقم شهادتك:</p><div class="code" id="certCode"></div>
-    <button class="go" id="sendWa">ابعت النتيجة على واتساب 📩</button>
+    <button class="go" id="sendWa">📩 ابعت كود نتيجتك</button>
     <button class="go ghost" id="copyMsg">انسخ الرسالة</button>
     <p class="hint" id="sendNote"></p>
    </div>
@@ -126,7 +126,8 @@ import { createBGM } from './bgm.js';
 const $=id=>document.getElementById(id);
 const PROFILE=myProfile();
 // the WhatsApp number that winners send their results to (international form, digits only, e.g. 2010xxxxxxxx)
-const OWNER_WA='';
+// results go to the organiser through ntfy (free, no account): they follow this private channel in the ntfy app
+const NTFY_TOPIC='jawab-wiksab-elsawah-q7m2k9x4';
 // signs each certificate so an edited result does not check out
 const CERT_KEY='jawab-w-iksab::elsawah::2026::k7Qm9vX2';
 
@@ -164,6 +165,53 @@ const Q={
   3:[['إعراب «محمدٌ» في «جاء محمدٌ»؟','فاعل مرفوع','مفعول به منصوب','مبتدأ مرفوع','مضاف إليه مجرور'],['إيه المبتدأ في «السماءُ صافيةٌ»؟','السماء','صافية','مفيش مبتدأ','الجملة كلها'],['«كان» وأخواتها بترفع المبتدأ وبتنصب...؟','الخبر','الفاعل','المفعول به','الحال'],['جمع كلمة «مسجد» جمع تكسير؟','مساجد','مسجدات','سجود','مساجيد'],['نوع كلمة «يكتبُ»؟','فعل مضارع','فعل ماضٍ','فعل أمر','اسم'],['مرادف كلمة «الغيث»؟','المطر','الريح','الشمس','الرمل']],
   4:[['«إنّ» وأخواتها بتنصب المبتدأ وبترفع...؟','الخبر','الفاعل','المفعول به','التمييز'],['إيه الحال في «جاء الطالبُ مسرعًا»؟','مسرعًا','الطالب','جاء','مفيش حال'],['نوع «لم» في «لم يذهبْ»؟','حرف جزم','حرف جر','حرف نصب','حرف عطف'],['علامة نصب جمع المؤنث السالم؟','الكسرة','الفتحة','الياء','الألف'],['مين الشاعر اللي اتلقّب بـ «أمير الشعراء»؟','أحمد شوقي','حافظ إبراهيم','المتنبي','نزار قباني'],['علامة رفع المثنى؟','الألف','الواو','الضمة','النون']],
   5:[['مين كاتب كتاب «الأيام»؟','طه حسين','العقاد','نجيب محفوظ','توفيق الحكيم'],['مين كاتب «الثلاثية» (بين القصرين)؟','نجيب محفوظ','يوسف إدريس','إحسان عبد القدوس','طه حسين'],['أنهي بحر شعري تفعيلاته «مستفعلن فاعلن مستفعلن فاعلن»؟','البسيط','الطويل','الكامل','الوافر'],['الممنوع من الصرف بيتجر بإيه؟','الفتحة','الكسرة','الياء','السكون'],['مين ترجم «كليلة ودمنة» للعربي؟','ابن المقفع','الجاحظ','ابن خلدون','المعري'],['مين الشاعر اللي اتلقّب بـ «شاعر النيل»؟','حافظ إبراهيم','أحمد شوقي','خليل مطران','البارودي']]}};
+// more written questions, added to the ones above
+const MORE={din:{
+ 1:[['إيه اسم والدة سيدنا محمد ﷺ؟','آمنة بنت وهب','خديجة','فاطمة','حليمة'],['الكعبة موجودة في أنهي مدينة؟','مكة المكرمة','المدينة المنورة','القدس','القاهرة'],['إيه العيد اللي بييجي بعد رمضان؟','عيد الفطر','عيد الأضحى','المولد النبوي','رأس السنة'],['مين النبي اللي بنى السفينة؟','نوح','إبراهيم','موسى','يونس'],['مين النبي اللي بلعه الحوت؟','يونس','نوح','يوسف','آدم'],['بنقول إيه لما نعطس؟','الحمد لله','بسم الله','سبحان الله','صباح الخير'],['مين أول إنسان خلقه الله؟','آدم','نوح','إبراهيم','موسى'],['الصلاة اللي بنصليها قبل طلوع الشمس؟','الفجر','الظهر','العصر','العشاء']],
+ 2:[['صلاة المغرب كام ركعة؟','٣','٢','٤','٥'],['صلاة الظهر كام ركعة؟','٤','٣','٢','٥'],['إيه اسم جد سيدنا محمد ﷺ؟','عبد المطلب','عبد الله','أبو طالب','هاشم'],['مين النبي اللي كلّمه الله؟','موسى','عيسى','نوح','صالح'],['إيه أول مسجد اتبنى في الإسلام؟','مسجد قباء','المسجد الحرام','المسجد النبوي','المسجد الأقصى'],['مين النبي اللي اتولد من غير أب؟','عيسى','يحيى','إسحاق','يوسف'],['أنهي سورة اسمها على اسم حشرة بتعمل العسل؟','النحل','النمل','العنكبوت','الفيل'],['الحج بيكون في أنهي شهر هجري؟','ذو الحجة','رمضان','شوال','محرم']],
+ 3:[['سيدنا محمد ﷺ عاش كام سنة؟','٦٣','٦٠','٧٠','٤٠'],['أنهي سورة اسمها على اسم ست؟','مريم','النساء','الكوثر','النور'],['مين أكتر نبي اتذكر اسمه في القرآن؟','موسى','إبراهيم','محمد ﷺ','عيسى'],['اسم «محمد» اتذكر في القرآن كام مرة؟','٤','١','٧','١٠'],['النبي ﷺ مدفون في أنهي مدينة؟','المدينة المنورة','مكة المكرمة','الطائف','القدس'],['مين أول زوجة للنبي ﷺ؟','خديجة بنت خويلد','عائشة','حفصة','سودة'],['ليلة القدر في أنهي شهر؟','رمضان','شعبان','رجب','ذو الحجة'],['مين النبي اللي اتلقّب بـ «خليل الله»؟','إبراهيم','موسى','نوح','عيسى']],
+ 4:[['صلح الحديبية كان سنة كام هجري؟','٦ هـ','٢ هـ','٨ هـ','١٠ هـ'],['غزوة الخندق كانت سنة كام هجري؟','٥ هـ','٣ هـ','٧ هـ','٩ هـ'],['فتح مكة كان سنة كام هجري؟','٨ هـ','٦ هـ','١٠ هـ','٢ هـ'],['مين الصحابي اللي كتب الوحي وكُلّف بجمع القرآن؟','زيد بن ثابت','أبو هريرة','معاذ بن جبل','ابن عباس'],['مين أول شهيدة في الإسلام؟','سمية بنت خياط','خديجة','أسماء بنت أبي بكر','نسيبة بنت كعب'],['كام صحابي اتبشّر بالجنة في الحديث المشهور؟','١٠','٧','١٢','٤'],['غزوة أحد كانت سنة كام هجري؟','٣ هـ','١ هـ','٥ هـ','٨ هـ'],['مين زوجة النبي ﷺ اللي اتلقّبت بـ «أم المؤمنين» وكانت بنت أبي بكر؟','عائشة','حفصة','زينب','ميمونة']],
+ 5:[['مين الخليفة اللي جمع القرآن لأول مرة في مصحف واحد؟','أبو بكر الصديق','عثمان بن عفان','عمر بن الخطاب','علي بن أبي طالب'],['إيه أطول آية في القرآن؟','آية الدَّين','آية الكرسي','آخر آية في البقرة','أول آية في النساء'],['أنهي سورة بتتسمى «عروس القرآن»؟','الرحمن','يس','الملك','الواقعة'],['مين الصحابي اللي اتلقّب بـ «أمين الأمة»؟','أبو عبيدة بن الجراح','أبو بكر الصديق','عمر بن الخطاب','سعد بن معاذ'],['غزوة تبوك كانت سنة كام هجري؟','٩ هـ','٧ هـ','٥ هـ','١١ هـ'],['مين فاتح الأندلس؟','طارق بن زياد','عقبة بن نافع','موسى بن نصير','عمرو بن العاص'],['مين الصحابي اللي اتلقّب بـ «الفاروق»؟','عمر بن الخطاب','أبو بكر الصديق','عثمان بن عفان','علي بن أبي طالب'],['حجة الوداع كانت سنة كام هجري؟','١٠ هـ','٨ هـ','٩ هـ','١١ هـ']]}};
+for(const c in MORE) for(const L in MORE[c]) Q[c][L].push(...MORE[c][L]);
+// ---------------- questions built from lists, so each round brings new ones ----------------
+const pick=(a,n,not)=>shuffle(a.filter(x=>!not||!not.includes(x))).slice(0,n);
+// [country, capital, continent ('' when it spans two), how well known 1-3]
+const COUNTRIES=[['مصر','القاهرة','أفريقيا',1],['السعودية','الرياض','آسيا',1],['فرنسا','باريس','أوروبا',1],['بريطانيا','لندن','أوروبا',1],['إيطاليا','روما','أوروبا',1],['اليابان','طوكيو','آسيا',1],['الصين','بكين','آسيا',1],['أمريكا','واشنطن','أمريكا الشمالية',1],['الإمارات','أبوظبي','آسيا',1],['الكويت','الكويت','آسيا',1],['الأردن','عمّان','آسيا',1],['لبنان','بيروت','آسيا',1],['سوريا','دمشق','آسيا',1],['العراق','بغداد','آسيا',1],['السودان','الخرطوم','أفريقيا',1],['ليبيا','طرابلس','أفريقيا',1],['تونس','تونس','أفريقيا',1],['المغرب','الرباط','أفريقيا',1],['الجزائر','الجزائر','أفريقيا',1],['قطر','الدوحة','آسيا',1],['إسبانيا','مدريد','أوروبا',1],['ألمانيا','برلين','أوروبا',1],['روسيا','موسكو','',1],['تركيا','أنقرة','',1],
+ ['البحرين','المنامة','آسيا',2],['عُمان','مسقط','آسيا',2],['اليمن','صنعاء','آسيا',2],['الهند','نيودلهي','آسيا',2],['باكستان','إسلام أباد','آسيا',2],['إيران','طهران','آسيا',2],['اليونان','أثينا','أوروبا',2],['البرتغال','لشبونة','أوروبا',2],['هولندا','أمستردام','أوروبا',2],['بلجيكا','بروكسل','أوروبا',2],['سويسرا','برن','أوروبا',2],['النمسا','فيينا','أوروبا',2],['السويد','ستوكهولم','أوروبا',2],['النرويج','أوسلو','أوروبا',2],['كوريا الجنوبية','سول','آسيا',2],['إندونيسيا','جاكرتا','آسيا',2],['ماليزيا','كوالالمبور','آسيا',2],['الأرجنتين','بوينس آيرس','أمريكا الجنوبية',2],['المكسيك','مكسيكو سيتي','أمريكا الشمالية',2],['كندا','أوتاوا','أمريكا الشمالية',2],['أستراليا','كانبرا','أستراليا',2],['البرازيل','برازيليا','أمريكا الجنوبية',2],['نيجيريا','أبوجا','أفريقيا',2],['كينيا','نيروبي','أفريقيا',2],['إثيوبيا','أديس أبابا','أفريقيا',2],['موريتانيا','نواكشوط','أفريقيا',2],['الصومال','مقديشو','أفريقيا',2],
+ ['كازاخستان','أستانا','آسيا',3],['أوزبكستان','طشقند','آسيا',3],['نيوزيلندا','ويلينغتون','أستراليا',3],['فنلندا','هلسنكي','أوروبا',3],['الدنمارك','كوبنهاجن','أوروبا',3],['بولندا','وارسو','أوروبا',3],['المجر','بودابست','أوروبا',3],['التشيك','براغ','أوروبا',3],['تشيلي','سانتياغو','أمريكا الجنوبية',3],['بيرو','ليما','أمريكا الجنوبية',3],['كولومبيا','بوغوتا','أمريكا الجنوبية',3],['فنزويلا','كاراكاس','أمريكا الجنوبية',3],['غانا','أكرا','أفريقيا',3],['السنغال','داكار','أفريقيا',3],['أفغانستان','كابول','آسيا',3],['بنجلاديش','دكا','آسيا',3],['تايلاند','بانكوك','آسيا',3],['الفلبين','مانيلا','آسيا',3],['فيتنام','هانوي','آسيا',3],['أوغندا','كمبالا','أفريقيا',3],['تنزانيا','دودوما','أفريقيا',3],['أيرلندا','دبلن','أوروبا',3],['رومانيا','بوخارست','أوروبا',3],['كوبا','هافانا','أمريكا الشمالية',3]];
+const CONTS=['أفريقيا','آسيا','أوروبا','أمريكا الشمالية','أمريكا الجنوبية','أستراليا'];
+function geoGen(L){ const tier=L<=2?[1]:L===3?[1,2]:L===4?[2,3]:[3,2]; const pool=COUNTRIES.filter(c=>tier.includes(c[3])); const c=pool[Math.floor(Math.random()*pool.length)], all=COUNTRIES.filter(x=>x!==c), t=Math.random();
+ if(L<=2&&t<0.35&&c[2]) return ['مصر في أفريقيا. طيب '+c[0]+' في أنهي قارة؟',c[2],...pick(CONTS,3,[c[2]])];
+ if(t<0.65||!c[2]) return ['إيه عاصمة '+c[0]+'؟',c[1],...pick(all.map(x=>x[1]),3,[c[1]])];
+ if(t<0.85) return ['«'+c[1]+'» عاصمة أنهي دولة؟',c[0],...pick(all.map(x=>x[0]),3,[c[0]])];
+ return [c[0]+' في أنهي قارة؟',c[2],...pick(CONTS,3,[c[2]])]; }
+// English words and what they mean, by age
+const WORDS={1:'cat:قطة,dog:كلب,apple:تفاحة,sun:شمس,moon:قمر,red:أحمر,blue:أزرق,green:أخضر,book:كتاب,pen:قلم,house:بيت,car:عربية,water:مية,milk:لبن,bird:عصفورة,fish:سمكة,ball:كورة,door:باب,chair:كرسي,tree:شجرة,egg:بيضة,hand:إيد,eye:عين,school:مدرسة,mother:أم,father:أب,big:كبير,small:صغير,banana:موزة,flower:وردة',
+ 2:'teacher:مدرّس,kitchen:مطبخ,garden:جنينة,window:شباك,family:عيلة,friend:صاحب,hospital:مستشفى,airport:مطار,breakfast:فطار,winter:الشتا,summer:الصيف,happy:فرحان,hungry:جعان,strong:قوي,fast:سريع,slow:بطيء,beautiful:جميل,clean:نضيف,river:نهر,mountain:جبل,money:فلوس,shop:محل,Friday:الجمعة,January:يناير,carrot:جزرة,doctor:دكتور,sea:بحر,rain:مطر,bread:عيش,cold:برد',
+ 3:'library:مكتبة,honest:أمين,journey:رحلة,environment:البيئة,healthy:صحي,dangerous:خطير,polite:مؤدب,invent:يخترع,discover:يكتشف,borrow:يستلف,decide:يقرر,improve:يحسّن,knowledge:معرفة,success:نجاح,century:قرن,government:حكومة,neighbour:جار,ancient:قديم,careful:حريص,famous:مشهور,quiet:هادي,prepare:يحضّر,weather:الطقس,choose:يختار,forget:ينسى',
+ 4:'diligent:مجتهد,reluctant:متردد,abundant:وفير,obstacle:عقبة,achieve:يحقق,essential:أساسي,evidence:دليل,approximately:تقريبًا,contribute:يساهم,curious:فضولي,sufficient:كافي,temporary:مؤقت,permanent:دائم,rural:ريفي,urban:حضري,accurate:دقيق,generous:كريم,persuade:يقنع,significant:مهم,frequent:متكرر',
+ 5:'mitigate:يخفّف,meticulous:دقيق جدًا,ambiguous:غامض,pragmatic:عملي,resilient:بيتحمّل ويقوم بسرعة,scrutinize:يفحص بدقة,eloquent:فصيح,frugal:مقتصد,candid:صريح,obsolete:انتهى استخدامه,tenacious:مثابر,inevitable:حتمي,profound:عميق,plausible:معقول,deteriorate:يتدهور,vindicate:يبرّئ,lucid:واضح,arduous:شاق,ostentatious:متباهي,diminish:يقلّ'};
+const WL={}; for(const L in WORDS) WL[L]=WORDS[L].split(',').map(x=>x.split(':'));
+function enGen(L){ const list=WL[L], [w,m]=list[Math.floor(Math.random()*list.length)], others=list.filter(x=>x[0]!==w);
+ if(Math.random()<0.7) return ['يعني إيه كلمة <bdi>'+w+'</bdi>؟',m,...pick(others.map(x=>x[1]),3,[m])];
+ return ['إزاي نقول «'+m+'» بالإنجليزي؟','<bdi>'+w+'</bdi>',...pick(others.map(x=>'<bdi>'+x[0]+'</bdi>'),3)]; }
+// Arabic opposites and plurals
+const OPP='كبير:صغير,طويل:قصير,ساخن:بارد,نهار:ليل,أبيض:أسود,سعيد:حزين,قريب:بعيد,فوق:تحت,دخل:خرج,غني:فقير,قوي:ضعيف,سريع:بطيء,نظيف:متسخ,جديد:قديم,يمين:شمال,صعب:سهل,ثقيل:خفيف,مفتوح:مقفول,واسع:ضيق,حلو:مر'.split(',').map(x=>x.split(':'));
+const PLU='قلم:أقلام,كتاب:كتب,ولد:أولاد,بيت:بيوت,شجرة:أشجار,مدرسة:مدارس,مسجد:مساجد,نجم:نجوم,بحر:بحار,جبل:جبال,باب:أبواب,قمر:أقمار,طالب:طلاب,صديق:أصدقاء,مفتاح:مفاتيح,سفينة:سفن,مدينة:مدن,كلب:كلاب,عين:عيون,يوم:أيام,شارع:شوارع,درس:دروس,ورقة:أوراق,حديقة:حدائق'.split(',').map(x=>x.split(':'));
+function arGen(L){ if(L<=2||Math.random()<0.4){ const [a,b]=OPP[Math.floor(Math.random()*OPP.length)], r=Math.random()<0.5; const w=r?a:b, ans=r?b:a; const others=OPP.flat().filter(x=>x!==a&&x!==b); return ['عكس كلمة «'+w+'»؟',ans,...pick(others,3)]; }
+ const [sg,pl]=PLU[Math.floor(Math.random()*PLU.length)], others=PLU.filter(x=>x[0]!==sg);
+ if(Math.random()<0.6) return ['جمع كلمة «'+sg+'»؟',pl,...pick(others.map(x=>x[1]),3)];
+ return ['مفرد كلمة «'+pl+'»؟',sg,...pick(others.map(x=>x[0]),3)]; }
+// history: events and their years
+const EVENTS=[['حرب أكتوبر',1973,2],['ثورة يوليو في مصر',1952,2],['ثورة ١٩١٩ في مصر',1919,3],['افتتاح قناة السويس لأول مرة',1869,3],['تأميم قناة السويس',1956,3],['الحملة الفرنسية على مصر',1798,3],['بداية الحرب العالمية الأولى',1914,3],['بداية الحرب العالمية التانية',1939,4],['نهاية الحرب العالمية التانية',1945,3],['سقوط القسطنطينية في إيد العثمانيين',1453,4],['وصول كولومبوس لأمريكا',1492,4],['الثورة الفرنسية',1789,4],['الهجرة النبوية (ميلادي)',622,4],['اكتشاف مقبرة توت عنخ آمون',1922,4],['أول إنسان ينزل على القمر',1969,3],['افتتاح مكتبة الإسكندرية الجديدة',2002,4],['دخول العثمانيين مصر',1517,5],['تولّي محمد علي حكم مصر',1805,5],['افتتاح السد العالي',1970,4],['افتتاح قناة السويس الجديدة',2015,3]];
+function hisGen(L){ const pool=EVENTS.filter(e=>e[2]<=Math.max(2,L+1)); const e=pool[Math.floor(Math.random()*pool.length)]; const w=new Set();
+ while(w.size<3){ const d=[1,2,3,4,5,7,10,11,15,20,25][Math.floor(Math.random()*11)]*(Math.random()<0.5?-1:1); const y=e[1]+d; if(y!==e[1]&&y>0) w.add(y); }
+ return [e[0]+' كانت سنة كام؟',AD(e[1]),...[...w].map(AD)]; }
+const GEN={geo:geoGen,en:enGen,ar:arGen,his:hisGen};
+// questions seen lately on this phone are left out, so rounds keep changing
+let SEEN=[]; try{ SEEN=JSON.parse(localStorage.getItem('quiz-seen')||'[]'); }catch(e){}
+const seenKey=q=>String(q[0]).replace(/<[^>]+>/g,'').slice(0,60);
+function remember(list){ SEEN=SEEN.concat(list.map(x=>seenKey(x.q))).slice(-400); try{ localStorage.setItem('quiz-seen',JSON.stringify(SEEN)); }catch(e){} }
 // arithmetic is made up fresh every time, harder with age
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function mathQ(L){ let q,a;
@@ -186,14 +234,23 @@ $('cats').onclick=e=>{ const b=e.target.closest('[data-c]'); if(b){ CAT=b.datase
 renderPick();
 const shuffle=a=>{ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 const catName=id=>(CATS.find(c=>c.id===id)||{}).n||'';
-function pickQuestions(){ const out=[], subj=['din','geo','his','en','ar','math'];
- const take=(c,n)=>{ if(c==='math'){ for(let i=0;i<n;i++) out.push({c,q:mathQ(AGE)}); return; } const pool=shuffle(Q[c][AGE].slice()); for(let i=0;i<n&&i<pool.length;i++) out.push({c,q:pool[i]}); };
- if(CAT==='mix'){ const order=shuffle(subj.slice()); const n={}; subj.forEach(s=>n[s]=1); for(let k=0;k<4;k++) n[order[k]]++; subj.forEach(s=>take(s,n[s])); return shuffle(out).slice(0,10); }
- if(CAT==='math'){ take('math',10); return out; }
- // one subject: its six questions for this age, then four from the age next to it so a round has ten
- take(CAT,6); const near=AGE<5?AGE+1:AGE-1; const extra=shuffle(Q[CAT][near].slice()).slice(0,4); extra.forEach(q=>out.push({c:CAT,q})); return shuffle(out); }
+const ROUND=20;
+function pickQuestions(){ const subj=['din','geo','his','en','ar','math'], out=[], used=new Set();
+ const fresh=q=>!used.has(seenKey(q))&&!SEEN.includes(seenKey(q));
+ // one question from a subject: an unseen written one, or a newly built one
+ const one=(c)=>{ if(c==='math'){ for(let k=0;k<20;k++){ const q=mathQ(AGE); if(!used.has(seenKey(q))) return q; } return mathQ(AGE); }
+  const written=shuffle((Q[c][AGE]||[]).slice()); const gen=GEN[c];
+  const useGen=gen&&Math.random()<0.55; if(!useGen){ const w=written.find(fresh); if(w) return w; }
+  if(gen) for(let k=0;k<30;k++){ const q=gen(AGE); if(!used.has(seenKey(q))&&new Set(q.slice(1)).size===4) return q; }
+  const w2=written.find(q=>!used.has(seenKey(q))); if(w2) return w2;
+  const near=(Q[c][AGE<5?AGE+1:AGE-1]||[]).filter(q=>!used.has(seenKey(q))); return near.length?near[Math.floor(Math.random()*near.length)]:null; };
+ const plan=CAT==='mix'?shuffle(Array.from({length:ROUND},(_,i)=>subj[i%subj.length])):Array(ROUND).fill(CAT);
+ for(const c of plan){ const q=one(c); if(q){ used.add(seenKey(q)); out.push({c,q}); } }
+ // a subject with few questions at this age is topped up from the others
+ for(let k=0;out.length<ROUND&&k<60;k++){ const c=subj[k%subj.length]; if(c===CAT) continue; const q=one(c); if(q&&!used.has(seenKey(q))){ used.add(seenKey(q)); out.push({c,q}); } }
+ return shuffle(out); }
 $('start').onclick=()=>{ initAudio(); const n=$('pname').value.trim(); if(!n){ $('pname').focus(); $('pname').placeholder='لازم تكتب اسمك الأول'; return; } PROFILE.n=n.slice(0,24); try{ saveProfile(PROFILE.n,null); }catch(e){}
- G={qs:pickQuestions(),i:0,right:0,marks:[],t0:Date.now(),age:AGE,cat:CAT,name:PROFILE.n}; show('play'); ask(); };
+ const qs=pickQuestions(); remember(qs); G={qs,i:0,right:0,marks:[],t0:Date.now(),age:AGE,cat:CAT,name:PROFILE.n}; show('play'); ask(); };
 function show(id){ for(const k of ['home','play','done','verify']) $(k).hidden=k!==id; scrollTo(0,0); }
 let tick=null, tLeft=0, tMax=20;
 function ask(){ const it=G.qs[G.i], [q,...ans]=it.q, right=ans[0]; const order=shuffle(ans.map((a,k)=>({a,ok:k===0})));
@@ -225,10 +282,12 @@ let CERT=null;
 $('mkCert').onclick=async()=>{ const ph=normDigits($('phone').value); if(ph.replace('+','').length<8){ $('phone').focus(); $('phone').placeholder='اكتب رقم موبايل صحيح'; $('phone').value=''; return; }
  const f={name:G.name,phone:ph,age:G.age,cat:G.cat,score:G.right+'/'+G.qs.length,ts:new Date(G.t1).toISOString().slice(0,16).replace('T',' ')};
  const code=await sign(certFields(f)); CERT={...f,code};
- $('certCode').textContent=code; $('certBox').hidden=false; $('sendNote').textContent=OWNER_WA?'':'انسخ الرسالة وابعتها للي عامل المسابقة.'; $('sendWa').hidden=!OWNER_WA&&!navigator.share; };
+ $('certCode').textContent=code; $('certBox').hidden=false; $('sendNote').textContent=''; $('sendWa').disabled=false; $('sendWa').textContent='📩 ابعت كود نتيجتك'; };
 function certMessage(c){ return ['🏆 جاوب واكسب','الاسم: '+c.name,'الموبايل: '+c.phone,'السن: '+(AGES.find(a=>a.id===c.age)||{}).n+' ['+c.age+']','الأسئلة: '+catName(c.cat)+' ['+c.cat+']','النتيجة: '+c.score+' (100%)','التاريخ: '+c.ts,'رقم الشهادة: '+c.code].join('\n'); }
-$('sendWa').onclick=async()=>{ if(!CERT) return; const t=certMessage(CERT);
- if(OWNER_WA) location.href='https://wa.me/'+OWNER_WA+'?text='+encodeURIComponent(t); else if(navigator.share){ try{ await navigator.share({text:t}); }catch(e){} } };
+$('sendWa').onclick=async()=>{ if(!CERT) return; const b=$('sendWa'); b.disabled=true; b.textContent='بنبعت…';
+ try{ const r=await fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic:NTFY_TOPIC,title:'🏆 جاوب واكسب: '+CERT.name,message:certMessage(CERT),tags:['trophy'],priority:4})}); if(!r.ok) throw 0;
+  b.textContent='✔ اتبعتت'; $('sendNote').textContent='نتيجتك وصلت! هنكلمك على رقمك. احتفظ برقم الشهادة.'; }
+ catch(e){ b.disabled=false; b.textContent='📩 ابعت كود نتيجتك'; $('sendNote').textContent='مقدرناش نبعت دلوقتي. اتأكد إن النت شغال وجرّب تاني.'; } };
 $('copyMsg').onclick=async()=>{ if(!CERT) return; try{ await navigator.clipboard.writeText(certMessage(CERT)); $('sendNote').textContent='اتنسخت ✔'; }catch(e){ $('sendNote').textContent=certMessage(CERT); } };
 // the owner pastes a message and the page checks its code
 $('openVerify').onclick=()=>{ show('verify'); $('vOut').innerHTML=''; };
@@ -244,7 +303,7 @@ const AU={ctx:null,on:true}; try{ AU.on=localStorage.getItem('quiz-snd')!=='0'; 
 function initAudio(){ if(AU.ctx){ AU.ctx.resume(); return; } try{ AU.ctx=new (window.AudioContext||window.webkitAudioContext)(); const g=AU.ctx.createGain(); g.gain.value=0.35; g.connect(AU.ctx.destination); AU.bgm=createBGM(AU.ctx,g,'calm'); if(AU.on) AU.bgm.start(); }catch(e){} }
 function snd(fs,type='triangle'){ if(!AU.ctx||!AU.on) return; const C=AU.ctx; fs.forEach((f,i)=>{ const o=C.createOscillator(), g=C.createGain(), t=C.currentTime+i*0.11; o.type=type; o.frequency.value=f; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.2,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+0.22); o.connect(g); g.connect(C.destination); o.start(t); o.stop(t+0.25); }); }
 function confetti(){ for(let i=0;i<40;i++){ const d=document.createElement('div'); d.className='conf'; d.textContent=['🎉','⭐','🎁','✨','🏆'][i%5]; d.style.left=Math.random()*100+'vw'; d.style.animationDelay=Math.random()*0.8+'s'; document.body.appendChild(d); setTimeout(()=>d.remove(),3800); } }
-if(/[?&]debug=1/.test(location.search)) window.__quiz={Q,mathQ,sign,certFields,get G(){ return G; },answerAll:(ok)=>{ while(G&&G.i<G.qs.length){ const b=[...$('ans').querySelectorAll('button')].find(x=>x.dataset.ok===(ok?'1':'0')); clearInterval(tick); answer(b); G.i; break; } }};
+if(/[?&]debug=1/.test(location.search)) window.__quiz={Q,GEN,pickQuestions,mathQ,sign,certFields,get G(){ return G; },answerAll:(ok)=>{ while(G&&G.i<G.qs.length){ const b=[...$('ans').querySelectorAll('button')].find(x=>x.dataset.ok===(ok?'1':'0')); clearInterval(tick); answer(b); G.i; break; } }};
 </script>
 </body>
 </html>
