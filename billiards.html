@@ -571,10 +571,21 @@ function voiceJoin(r){ if(!r.onStream){ voiceUI(); return; } VOICE.off=r.onStrea
   if(!a){ a=document.createElement('audio'); a.autoplay=true; a.setAttribute('playsinline',''); a.muted=true; document.body.appendChild(a); VOICE.els.set(id,a); }
   a.srcObject=stream; voiceSync(); a.play().catch(()=>{}); }); voiceUI(); }
 function micOff(){ const R=NET.room; if(VOICE.mic){ if(R&&R.unstreamTo&&VOICE.sentTo.size) R.unstreamTo(VOICE.mic,[...VOICE.sentTo]); VOICE.mic.getTracks().forEach(t=>t.stop()); } VOICE.mic=null; VOICE.sentTo=new Set(); voiceUI(); pushPresence(); }
-async function micOn(){ if(VOICE.mic||VOICE.busy) return; if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ voiceNote('المايك مش متاح هنا.'); return; }
- VOICE.busy=true; try{ VOICE.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false}); VOICE.sentTo=new Set(); if(!NET.room){ micOff(); return; } voiceSync(); pushPresence(); }
- catch(e){ VOICE.mic=null; voiceNote(window.Capacitor?'مقدرناش نفتح المايك. اسمح للتطبيق يستخدم المايك.':'مقدرناش نفتح المايك. اسمح للصفحة تستخدم المايك.'); }
- finally{ VOICE.busy=false; voiceUI(); } }
+// a clear card saying why the mic did not open and what to do
+function micHelp(t){ let c=$('micHelp'); if(!c){ c=document.createElement('div'); c.id='micHelp'; c.className='ov'; c.innerHTML='<div class="card"><div class="strip"></div><div class="in"><h2>المايك</h2><p id="micHelpT"></p><button class="go" id="micHelpOk">تمام</button></div></div>'; document.body.appendChild(c); $('micHelpOk').onclick=()=>c.hidden=true; }
+ $('micHelpT').textContent=t; c.hidden=false; }
+async function micOn(){ if(VOICE.mic||VOICE.busy) return; const app=!!window.Capacitor;
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ micHelp(app?'نسخة التطبيق دي قديمة ومش بتدعم المايك. نزّل آخر نسخة من «ألعاب جماعية» وجرّب تاني.':'المتصفح ده مش بيدعم المايك. افتح اللعبة من تطبيق «ألعاب جماعية» أو من Chrome.'); return; }
+ VOICE.busy=true; $('vMic').textContent='⏳';
+ try{ try{ VOICE.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false}); }
+  catch(e1){ if(e1&&(e1.name==='NotAllowedError'||e1.name==='SecurityError')) throw e1; VOICE.mic=await navigator.mediaDevices.getUserMedia({audio:true}); } // a simpler try for picky phones
+  VOICE.sentTo=new Set(); if(!NET.room){ micOff(); return; } voiceSync(); pushPresence(); }
+ catch(e){ VOICE.mic=null; const n=e&&e.name||'';
+  micHelp(n==='NotAllowedError'||n==='SecurityError'?(app?'الموبايل رافض يدّي التطبيق المايك. افتح إعدادات الموبايل ← التطبيقات ← «ألعاب جماعية» ← الأذونات ← الميكروفون ← اسمح. ولو التطبيق قديم، نزّل آخر نسخة.':'المتصفح رافض المايك. دوس على القفل 🔒 جنب عنوان الصفحة واسمح بالميكروفون، أو افتح اللعبة من تطبيق «ألعاب جماعية».')
+   :n==='NotFoundError'?'مش لاقيين مايك في الموبايل ده.'
+   :n==='NotReadableError'||n==='AbortError'?'المايك مشغول بتطبيق تاني (مكالمة أو تسجيل). اقفله وجرّب تاني.'
+   :'مقدرناش نفتح المايك ('+n+'). جرّب تاني، ولو فضلت المشكلة نزّل آخر نسخة من التطبيق.'); }
+ finally{ VOICE.busy=false; $('vMic').textContent='🎤'; voiceUI(); } }
 function voiceLeave(){ micOff(); if(VOICE.off){ VOICE.off(); VOICE.off=null; } VOICE.els.forEach(a=>{ a.srcObject=null; a.remove(); }); VOICE.els.clear(); voiceUI(); }
 const micToggle=()=>{ initAudio(); if(VOICE.mic) micOff(); else micOn(); }, spkToggle=()=>{ VOICE.spk=!VOICE.spk; voiceSync(); };
 $('vMic').onclick=micToggle; $('rMic').onclick=micToggle; $('vSpk').onclick=spkToggle; $('rSpk').onclick=spkToggle;
