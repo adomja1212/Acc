@@ -88,7 +88,7 @@ export function myProfile() {
 export function saveProfile(n, c) {
   try { if (n != null) localStorage.setItem('tuk-name', String(n).trim().slice(0, 14)); if (c != null) localStorage.setItem('tuk-color', c); } catch (e) {}
 }
-export const GAME_NAMES = { hub: 'في القايمة', tuk: 'في سباق التوكتوك', war: 'في حرب شوارع', ludo: 'في لودو', color: 'بيلوّن', bil: 'في البلياردو' };
+export const GAME_NAMES = { hub: 'في القايمة', tuk: 'في سباق التوكتوك', war: 'في SWE War', ludo: 'في لودو', color: 'بيلوّن', bil: 'في البلياردو' };
 // where an invitation to each game opens
 const INVITE_URL = { bil: 'billiards.html?room=', ludo: 'ludo.html?room=', tuk: 'tuktuk.html?race=' };
 const INVITE_NAME = { bil: 'بلياردو', ludo: 'لودو', tuk: 'سباق التوكتوك' };
@@ -134,7 +134,7 @@ export function onlinePanel(opts) {
   inp.value = opts.getName();
   inp.oninput = () => { const v = inp.value.trim().slice(0, 14); if (v) opts.setName(v); };
   inp.onblur = () => { inp.value = opts.getName(); };
-  const short = { hub: 'في القايمة', tuk: 'سباق التوكتوك', war: 'حرب شوارع', ludo: 'لودو', color: 'تلوين', bil: 'بلياردو' };
+  const short = { hub: 'في القايمة', tuk: 'سباق التوكتوك', war: 'SWE War', ludo: 'لودو', color: 'تلوين', bil: 'بلياردو' };
   // ---- invitations: anyone online can invite anyone online to the game they are in ----
   const INV = opts.invite || null; const seenInv = new Set(); let sentTo = {}, invClear = null;
   list.addEventListener('click', async (e) => { const b = e.target.closest('button[data-inv]'); const L = opts.getLobby(); if (!b || !INV || !L) return; b.disabled = true; b.textContent = '…';

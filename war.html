@@ -7,7 +7,7 @@
 (function(){ try{ if(!/github\.io$/.test(location.hostname)) return; var n=performance.getEntriesByType('navigation')[0]; var k="fresh:"+location.pathname; if(!n) return; if(n.transferSize>0){ sessionStorage.removeItem(k); return; } if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k,'1'); var u=new URL(location.href); u.searchParams.set('v',Date.now()); location.replace(u.toString()); }catch(e){} })();
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>SWE · حرب شوارع</title>
+<title>SWE War</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
@@ -181,12 +181,12 @@ body.ended #cross,body.ended #help,body.ended #weap,body.ended #hpBox,body.ended
 #arsList button.on{background:#ffb703;color:#2a0f00;border-color:#ffb703}#arsList button.on b{color:#2a0f00}
 #arsList button.veh{grid-column:span 1;background:rgba(31,122,58,.35);border-color:#9ff0b9}
 #arsList button.veh.on{background:#1f9d55;color:#fff}
-#voice{position:fixed;z-index:35;top:calc(56px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;gap:8px;zoom:var(--ui,1)}
+#voice{position:fixed;z-index:35;top:calc(272px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:6px;zoom:var(--ui,1)}
 #voice button{min-height:40px;padding:0 12px;border-radius:999px;border:2px solid rgba(255,255,255,.35);background:rgba(34,9,15,.78);color:#fff;font:800 14px Cairo,sans-serif;display:flex;align-items:center;gap:6px;white-space:nowrap}
 #voice button[aria-pressed=true]{background:#1f9d55;border-color:#9ff0b9}
 #voice #vMic[aria-pressed=false]{opacity:.9}
 #voice .live{width:8px;height:8px;border-radius:50%;background:#9ff0b9;box-shadow:0 0 6px #9ff0b9}
-html.roomOn #voice{top:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+html.roomOn #voice{top:auto;left:50%;transform:translateX(-50%);flex-direction:row;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
 #tools button{width:44px;height:44px;border-radius:12px;border:2px solid rgba(255,183,3,.5);background:rgba(34,9,15,.7);font-size:15px;font-weight:800}
 #help{position:absolute;bottom:calc(70px + env(safe-area-inset-bottom,0px));left:max(14px,env(safe-area-inset-left,0px));font-size:13px;opacity:.85;background:rgba(34,9,15,.6);border-radius:8px;padding:4px 10px;max-width:340px}
 #touch{position:fixed;inset:0;z-index:12;display:none}
@@ -221,7 +221,7 @@ html.rot body.touch #hpBox{top:calc(12px + env(safe-area-inset-top,0px));left:17
 </head>
 <body>
 <div id="stage"></div>
-<div id="loading"><div><div class="disp">حرب شوارع</div><p>بنبني الحارة…</p></div></div>
+<div id="loading"><div><div class="disp">SWE War</div><p>بنبني الحارة…</p></div></div>
 
 <div class="ov" id="mapOv" hidden><div class="card wide"><div class="truck"></div><div class="in mapg">
  <canvas id="mapCv" width="640" height="640"></canvas>
@@ -240,7 +240,7 @@ html.rot body.touch #hpBox{top:calc(12px + env(safe-area-inset-top,0px));left:17
 </div></div></div>
 <div class="ov" id="lobby" hidden><div class="card wide"><div class="truck"></div><div class="in lobg">
  <nav class="menu">
-  <div class="brand"><b>SWE</b><span>حرب شوارع</span></div>
+  <div class="brand"><b>SWE War</b></div>
   <button class="mi main" id="startBR">🪂 SWE باتل رويال<small id="brSub">٢٥ فريق · ١٠٠ لاعب · ١٢ منطقة</small></button>
   <button class="mi" id="train">⚔️ ماتش المدينة<small>٥ فرق في المدينة</small></button>
   <button class="mi" id="openW">🌍 العالم المفتوح<small>زومبي، ذئاب، جيش ومدنيين</small></button>
@@ -1657,7 +1657,7 @@ const VOICE={mic:null,sentTo:new Set(),spk:true,els:new Map(),off:null,busy:fals
 function voiceMates(){ if(!NET.room||!NET.team) return new Set(); return new Set(roomPeers().filter(p=>!p.sameTab&&p.presence.t===NET.team).map(p=>p.peer)); }
 function voiceNote(t){ if(state==='room') $('invMsg').textContent=t; else msg(t,3); }
 function voiceUI(){ const on=!!(NET.room&&NET.room.streamTo); $('voice').hidden=!on; document.documentElement.classList.toggle('roomOn',state==='room');
- if(!on) return; $('vMic').setAttribute('aria-pressed',!!VOICE.mic); $('vMic').innerHTML=VOICE.mic?'<i class="live"></i>🎤 المايك مفتوح':'🎤 المايك مقفول';
+ if(!on) return; $('vMic').setAttribute('aria-pressed',!!VOICE.mic); $('vMic').innerHTML=VOICE.mic?'<i class="live"></i>🎤 مايكك مفتوح لفريقك':'🎤 افتح المايك لفريقك';
  $('vSpk').setAttribute('aria-pressed',VOICE.spk); $('vSpk').textContent=VOICE.spk?'🔊 صوت فريقك':'🔇 صوت فريقك مقفول'; }
 function voiceSync(){ const R=NET.room; if(!R||!R.streamTo){ voiceUI(); return; } const mates=voiceMates();
  if(VOICE.mic){ const add=[...mates].filter(id=>!VOICE.sentTo.has(id)), rem=[...VOICE.sentTo].filter(id=>!mates.has(id)); if(add.length) R.streamTo(VOICE.mic,add); if(rem.length) R.unstreamTo(VOICE.mic,rem); VOICE.sentTo=new Set(mates); }
@@ -1668,9 +1668,10 @@ function voiceJoin(r){ if(!r.onStream){ voiceUI(); return; } VOICE.off=r.onStrea
   if(!a){ a=document.createElement('audio'); a.autoplay=true; a.setAttribute('playsinline',''); a.muted=true; document.body.appendChild(a); VOICE.els.set(id,a); }
   a.srcObject=stream; voiceSync(); a.play().catch(()=>{}); }); voiceUI(); }
 function micOff(){ const R=NET.room; if(VOICE.mic){ if(R&&R.unstreamTo&&VOICE.sentTo.size) R.unstreamTo(VOICE.mic,[...VOICE.sentTo]); VOICE.mic.getTracks().forEach(t=>t.stop()); } VOICE.mic=null; VOICE.sentTo=new Set(); voiceUI(); }
-async function micOn(){ if(VOICE.mic||VOICE.busy) return; if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ voiceNote('المايك مش متاح هنا.'); return; }
- VOICE.busy=true; try{ VOICE.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false}); VOICE.sentTo=new Set(); if(!NET.room){ micOff(); return; } voiceSync(); if(!NET.team) voiceNote('اختار فريق عشان صحابك يسمعوك.'); }
- catch(e){ VOICE.mic=null; voiceNote(window.Capacitor?'مقدرناش نفتح المايك. اسمح للتطبيق بالمايك، أو نزّل آخر نسخة من التطبيق.':'مقدرناش نفتح المايك. اسمح للصفحة تستخدم المايك.'); }
+function micHelp(t){ let c=$('micHelp'); if(!c){ c=document.createElement('div'); c.id='micHelp'; c.className='ov'; c.style.zIndex='60'; c.innerHTML='<div class="card"><div class="truck"></div><div class="in"><h2>المايك</h2><p id="micHelpT"></p><button class="go" id="micHelpOk">تمام</button></div></div>'; document.body.appendChild(c); $('micHelpOk').onclick=()=>c.hidden=true; } $('micHelpT').textContent=t; c.hidden=false; }
+async function micOn(){ if(VOICE.mic||VOICE.busy) return; if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ micHelp('نسخة اللعبة دي مش بتدعم المايك. نزّل آخر نسخة من SWE War وجرّب تاني.'); return; }
+ VOICE.busy=true; try{ try{ VOICE.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false}); }catch(e1){ if(e1&&(e1.name==='NotAllowedError'||e1.name==='SecurityError')) throw e1; VOICE.mic=await navigator.mediaDevices.getUserMedia({audio:true}); } VOICE.sentTo=new Set(); if(!NET.room){ micOff(); return; } voiceSync(); if(!NET.team) voiceNote('اختار فريق عشان صحابك يسمعوك.'); }
+ catch(e){ VOICE.mic=null; const n=e&&e.name||''; micHelp(n==='NotAllowedError'||n==='SecurityError'?'الموبايل رافض يدّي اللعبة المايك. افتح إعدادات الموبايل ← التطبيقات ← SWE War ← الأذونات ← الميكروفون ← اسمح.':n==='NotReadableError'||n==='AbortError'?'المايك مشغول بتطبيق تاني (مكالمة أو تسجيل). اقفله وجرّب تاني.':n==='NotFoundError'?'مش لاقيين مايك في الموبايل ده.':'مقدرناش نفتح المايك ('+n+'). جرّب تاني.'); }
  finally{ VOICE.busy=false; voiceUI(); } }
 function voiceLeave(){ micOff(); if(VOICE.off){ VOICE.off(); VOICE.off=null; } VOICE.els.forEach(a=>{ a.srcObject=null; a.remove(); }); VOICE.els.clear(); $('voice').hidden=true; }
 $('arsBtn').onclick=e=>{ e.stopPropagation(); initAudio(); toggleArsenal(); };
