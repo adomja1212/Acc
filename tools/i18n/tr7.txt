@@ -226,3 +226,46 @@
 كل الأرصدة الافتتاحية مرحّلة بالفعل|All opening balances are already posted|Todos los saldos iniciales ya están contabilizados
 تم ترحيل # رصيد افتتاحي — تظهر الآن في الأرصدة الافتتاحية والقيود اليومية وكل التقارير|# opening balances posted — they now appear in opening balances, the journal and all reports|# saldos iniciales contabilizados — ya aparecen en saldos iniciales, el diario y todos los informes
 اكتب اسم المورد|Type the supplier name|Escriba el nombre del proveedor
+نوع الخطأ|Error type|Tipo de error
+اسم/حساب غير موجود|Name/account not found|Nombre/cuenta no encontrado
+تكرار|Duplicate|Duplicado
+بيانات ناقصة|Missing data|Datos incompletos
+تنسيق خاطئ|Wrong format|Formato incorrecto
+مبلغ/رصيد|Amount/balance|Importe/saldo
+تحقق|Validation|Validación
+اسم المستفيد|Beneficiary name|Nombre del beneficiario
+صلاحية|Permission|Permiso
+الفترة|Period|Período
+# حساب جديد في الدليل|# new accounts in the chart|# cuentas nuevas en el plan
+حسابات غير موجودة في الدليل سيتم تكويدها تلقائياً داخل مجموعتها|Accounts not in the chart will be auto-coded within their group|Las cuentas que no están en el plan se codificarán automáticamente dentro de su grupo
+تحت|under|bajo
+تقارير العملاء (تفصيلي / إجمالي / حسب الفترة)|Customer reports (detailed / summary / by period)|Informes de clientes (detallado / resumen / por período)
+تقارير الموردين (تفصيلي / إجمالي / حسب الفترة)|Supplier reports (detailed / summary / by period)|Informes de proveedores (detallado / resumen / por período)
+تقارير الخزينة والبنوك (تفصيلي / إجمالي / حسب الفترة)|Cash & bank reports (detailed / summary / by period)|Informes de caja y bancos (detallado / resumen / por período)
+تقارير المصروفات (تفصيلي / إجمالي / حسب الفترة)|Expense reports (detailed / summary / by period)|Informes de gastos (detallado / resumen / por período)
+تقارير الإيرادات (تفصيلي / إجمالي / حسب الفترة)|Revenue reports (detailed / summary / by period)|Informes de ingresos (detallado / resumen / por período)
+إجمالي حسب الحساب|Summary by account|Resumen por cuenta
+إجمالي بالاسم|Summary by name|Resumen por nombre
+تفصيلي (كشف حساب)|Detailed (statement)|Detallado (estado de cuenta)
+إجمالي لكل خزينة / بنك|Summary per cashbox / bank|Resumen por caja / banco
+إجمالي حسب الحساب المقابل|Summary by counter account|Resumen por contrapartida
+تفصيلي (حركة برصيد متحرك)|Detailed (running balance)|Detallado (saldo acumulado)
+إجمالي حسب المجموعة|Summary by group|Resumen por grupo
+حسب الشهر|By month|Por mes
+تفصيلي (القيود)|Detailed (entries)|Detallado (asientos)
+نوع العميل (الحساب)|Customer type (account)|Tipo de cliente (cuenta)
+نوع المورد (الحساب)|Supplier type (account)|Tipo de proveedor (cuenta)
+كل العملاء|All customers|Todos los clientes
+كل الموردين|All suppliers|Todos los proveedores
+— الكل —|— All —|— Todos —
+— كل المجموعات —|— All groups —|— Todos los grupos —
+— كل الحسابات —|— All accounts —|— Todas las cuentas —
+الخزائن والبنوك|Cashboxes and banks|Cajas y bancos
+رصيد أول الفترة|Opening balance (period)|Saldo inicial del período
+رصيد آخر الفترة|Closing balance (period)|Saldo final del período
+مقبوضات (مدين)|Receipts (debit)|Cobros (débito)
+مدفوعات (دائن)|Payments (credit)|Pagos (crédito)
+الحساب المقابل|Counter account|Contrapartida
+الإجمالي / الرصيد|Total / balance|Total / saldo
+إجمالي كل حساب من حسابات العملاء|Total of each customer account|Total de cada cuenta de clientes
+إجمالي كل حساب من حسابات الموردين|Total of each supplier account|Total de cada cuenta de proveedores
