@@ -97,12 +97,11 @@ textarea{width:100%;min-height:150px;font:600 14px Cairo,sans-serif;padding:10px
    <b>🏆 مبروك! جاوبت كل الأسئلة صح.</b>
    <p style="margin:6px 0">اكتب رقم موبايلك علشان نقدر نكلمك ونبعتلك هديتك:</p>
    <input id="phone" inputmode="tel" maxlength="16" placeholder="مثلاً 01012345678" class="ltr">
-   <button class="go alt" id="mkCert">اعمل شهادتي</button>
+   <button class="go" id="sendWa">📩 ابعت كود نتيجتك</button>
+   <p class="hint" id="sendNote"></p>
    <div id="certBox" hidden>
     <p style="margin:8px 0 0">رقم شهادتك:</p><div class="code" id="certCode"></div>
-    <button class="go" id="sendWa">📩 ابعت كود نتيجتك</button>
     <button class="go ghost" id="copyMsg">انسخ الرسالة</button>
-    <p class="hint" id="sendNote"></p>
    </div>
   </div>
  </div>
@@ -268,7 +267,7 @@ $('quit').onclick=()=>{ clearInterval(tick); show('home'); };
 function finish(){ G.t1=Date.now(); const n=G.qs.length, pct=Math.round(G.right/n*100); show('done');
  $('dT').textContent=pct===100?'ممتاز! 🏆':pct>=70?'برافو! 👏':'حاول تاني 💪'; $('dScore').textContent=AD(pct)+'٪'; $('dStars').textContent='⭐'.repeat(Math.max(0,Math.round(G.right/n*5)))||'—';
  $('dMsg').textContent='جاوبت '+AD(G.right)+' من '+AD(n)+' صح · '+(AGES.find(a=>a.id===G.age)||{}).n+' · '+catName(G.cat);
- $('win').hidden=pct!==100; $('certBox').hidden=true; $('phone').value='';
+ $('win').hidden=pct!==100; $('certBox').hidden=true; $('phone').value=''; CERT=null; $('sendNote').textContent=''; $('sendWa').disabled=false; $('sendWa').textContent='📩 ابعت كود نتيجتك';
  if(pct===100){ snd([523,659,784,1047]); confetti(); } }
 $('again').onclick=()=>$('start').onclick(); $('home2').onclick=()=>show('home');
 $('toHub').onclick=()=>{ location.href='index.html'; };
@@ -279,12 +278,13 @@ async function sign(text){ const k=await crypto.subtle.importKey('raw',new TextE
 const normDigits=s=>String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9+]/g,'');
 function certFields(f){ return [f.name.trim(),normDigits(f.phone),f.age,f.cat,f.score,f.ts].join('|'); }
 let CERT=null;
-$('mkCert').onclick=async()=>{ const ph=normDigits($('phone').value); if(ph.replace('+','').length<8){ $('phone').focus(); $('phone').placeholder='اكتب رقم موبايل صحيح'; $('phone').value=''; return; }
+// the certificate is made from the phone number when the result is sent
+async function makeCert(){ const ph=normDigits($('phone').value); if(ph.replace('+','').length<8){ $('phone').focus(); $('phone').placeholder='اكتب رقم موبايل صحيح'; $('phone').value=''; $('sendNote').textContent='اكتب رقم موبايلك الأول ☝️'; return false; }
  const f={name:G.name,phone:ph,age:G.age,cat:G.cat,score:G.right+'/'+G.qs.length,ts:new Date(G.t1).toISOString().slice(0,16).replace('T',' ')};
  const code=await sign(certFields(f)); CERT={...f,code};
- $('certCode').textContent=code; $('certBox').hidden=false; $('sendNote').textContent=''; $('sendWa').disabled=false; $('sendWa').textContent='📩 ابعت كود نتيجتك'; };
+ $('certCode').textContent=code; $('certBox').hidden=false; return true; }
 function certMessage(c){ return ['🏆 جاوب واكسب','الاسم: '+c.name,'الموبايل: '+c.phone,'السن: '+(AGES.find(a=>a.id===c.age)||{}).n+' ['+c.age+']','الأسئلة: '+catName(c.cat)+' ['+c.cat+']','النتيجة: '+c.score+' (100%)','التاريخ: '+c.ts,'رقم الشهادة: '+c.code].join('\n'); }
-$('sendWa').onclick=async()=>{ if(!CERT) return; const b=$('sendWa'); b.disabled=true; b.textContent='بنبعت…';
+$('sendWa').onclick=async()=>{ const b=$('sendWa'); if(!(await makeCert())) return; b.disabled=true; b.textContent='بنبعت…';
  try{ const r=await fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic:NTFY_TOPIC,title:'🏆 جاوب واكسب: '+CERT.name,message:certMessage(CERT),tags:['trophy'],priority:4})}); if(!r.ok) throw 0;
   b.textContent='✔ اتبعتت'; $('sendNote').textContent='نتيجتك وصلت! هنكلمك على رقمك. احتفظ برقم الشهادة.'; }
  catch(e){ b.disabled=false; b.textContent='📩 ابعت كود نتيجتك'; $('sendNote').textContent='مقدرناش نبعت دلوقتي. اتأكد إن النت شغال وجرّب تاني.'; } };
