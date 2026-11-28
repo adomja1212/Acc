@@ -91,11 +91,13 @@ html.rot,html.rot body{overflow:hidden}html.rot body{position:fixed;top:0;left:0
 #tray i b{position:relative;z-index:1;background:#fff;border-radius:50%;width:11px;height:11px;display:grid;place-items:center}
 .off{opacity:.35;pointer-events:none}
 #hint{position:fixed;z-index:9;bottom:calc(8px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);font-size:12px;opacity:.85;background:rgba(0,0,0,.5);border-radius:10px;padding:2px 12px;white-space:nowrap;pointer-events:none}
-.cue{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.07);border:2px solid transparent;border-radius:14px;padding:10px 12px;margin-top:8px;width:100%;text-align:start}
+#cueList{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:8px}
+.xb{position:absolute;top:10px;left:10px;width:46px;height:46px;border-radius:12px;border:0;background:rgba(255,255,255,.12);font-size:22px}
+.cue{display:flex;flex-direction:column;align-items:stretch;gap:8px;background:rgba(255,255,255,.07);border:2px solid transparent;border-radius:14px;padding:10px 8px;width:100%;text-align:start}
 .cue[aria-pressed=true]{border-color:var(--sf);background:rgba(255,201,74,.12)}
-.cue .pic{width:90px;height:10px;border-radius:5px;flex:none;background:linear-gradient(90deg,var(--c2) 0 38%,var(--c1) 38% 96%,#f5f2ea 96%)}
+.cue .pic{width:100%;height:10px;border-radius:5px;flex:none;background:linear-gradient(90deg,var(--c2) 0 38%,var(--c1) 38% 96%,#f5f2ea 96%)}
 .cue .st{flex:1;display:grid;gap:3px}.cue .st b{font-size:16px}
-.cue .bar{display:flex;align-items:center;gap:6px;font-size:11px;opacity:.9}.cue .bar span{width:52px}
+.cue .bar{display:grid;gap:2px;font-size:11px;opacity:.9}
 .cue .bar u{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.12);position:relative;text-decoration:none}.cue .bar u::after{content:'';position:absolute;inset:0;width:var(--v);background:linear-gradient(90deg,#3dff6b,#ffc94a);border-radius:3px}
 .win h2{font-size:52px}
 .rank{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px}
@@ -150,7 +152,8 @@ html.rot,html.rot body{overflow:hidden}html.rot body{position:fixed;top:0;left:0
  <div id="wheel" aria-label="تصويب دقيق"><small>دقيق</small></div>
  <div id="hint"></div>
 </div>
-<div class="ov" id="cueOv" hidden><div class="card"><div class="strip"></div><div class="in">
+<div class="ov" id="cueOv" hidden><div class="card lw"><div class="strip"></div><div class="in" style="position:relative">
+ <button class="xb" id="cueX" aria-label="قفل">✕</button>
  <h2>اختار العصاية</h2><p class="hint">العصاية الأقوى بتضرب أبعد، وخط التصويب بتاعها أطول، واللف بتاعها أقوى.</p>
  <div id="cueList"></div>
  <button class="go" id="cueDone">تمام</button>
@@ -512,7 +515,9 @@ function renderCues(){ const mx={pw:1.35,aim:1.85,spin:1.5}, pct=(k,v)=>Math.rou
  $('cueList').innerHTML=CUES.map(c=>`<button class="cue" data-c="${c.id}" aria-pressed="${c===CUE}" style="--c1:${c.c1};--c2:${c.c2}"><i class="pic"></i><span class="st"><b>${c.name}</b><span class="bar"><span>القوة</span><u style="--v:${pct('pw',c.pw)}"></u></span><span class="bar"><span>التصويب</span><u style="--v:${pct('aim',c.aim)}"></u></span><span class="bar"><span>اللف</span><u style="--v:${pct('spin',c.spin)}"></u></span></span></button>`).join(''); }
 $('cueBtn').onclick=()=>{ renderCues(); $('cueOv').hidden=false; };
 $('cueList').onclick=e=>{ const b=e.target.closest('button[data-c]'); if(!b) return; CUE=CUES.find(c=>c.id===b.dataset.c)||CUES[0]; try{ localStorage.setItem('bil-cue',CUE.id); }catch(er){} paintCue(); renderCues(); };
-$('cueDone').onclick=()=>{ $('cueOv').hidden=true; };
+$('cueDone').onclick=$('cueX').onclick=()=>{ $('cueOv').hidden=true; };
+// tapping outside a menu card closes it
+$('cueOv').addEventListener('click',e=>{ if(e.target===$('cueOv')) $('cueOv').hidden=true; });
 paintCue();
 addEventListener('keydown',e=>{ if(!myTurn()) return; if(e.key==='ArrowLeft') rotAim(-0.01); if(e.key==='ArrowRight') rotAim(0.01); });
 
