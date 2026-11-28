@@ -558,6 +558,8 @@ function buildWorld(){
    const sw=Math.min(w-1.5,7.5); const cell=Math.floor(rnd()*16); const sg=new THREE.PlaneGeometry(sw,1.25); const uv=sg.attributes.uv;
    const u0=(cell%2)/2, v0=1-(Math.floor(cell/2)+1)/8; for(let i=0;i<4;i++) uv.setXY(i,u0+uv.getX(i)*0.5,v0+uv.getY(i)*0.125);
    bucket('sign',signM,sg,new THREE.Matrix4().multiplyMatrices(M,M4(rr(-1,1)*(w-sw-1)/2,3.2,d/2+0.13)));
+   { const c2=(cell+5+Math.floor(rnd()*6))%16, bu=(c2%2)/2, bv=1-(Math.floor(c2/2)+1)/8; for(const ry of [Math.PI/2,-Math.PI/2]){ const bg=new THREE.PlaneGeometry(2.8,0.7); const bu2=bg.attributes.uv; for(let i=0;i<4;i++) bu2.setXY(i,bu+bu2.getX(i)*0.5,bv+bu2.getY(i)*0.125);
+     bucket('sign',signM,bg,new THREE.Matrix4().multiplyMatrices(M,new THREE.Matrix4().makeRotationY(ry).setPosition((rnd()<.5?-1:1)*0+(w/2-0.6)*(cell%2?1:-1),4.6,d/2+1.5))); } }
    if(rnd()<0.7){ const ai=Math.floor(rnd()*awnM.length); bucket('awn'+ai,awnM[ai],new THREE.BoxGeometry(sw+1,0.06,1.5),new THREE.Matrix4().multiplyMatrices(M,M4(0,2.45,d/2+0.8,0,0.28))); }
   }
   // roof clutter
@@ -570,7 +572,7 @@ function buildWorld(){
  { const poleM=new THREE.MeshStandardMaterial({color:0x5b6068,metalness:.7,roughness:.4}), backM=new THREE.MeshStandardMaterial({color:0x2c2f34,metalness:.5,roughness:.6});
   const bms=TX.boards.map(t=>new THREE.MeshStandardMaterial({map:t,emissiveMap:t,emissive:0xffffff,emissiveIntensity:A.sign*0.9,roughness:.55}));
   let k=Math.floor(rr(0,TX.boards.length)), side=1;
-  for(let dd=90; dd<LEN-60; dd+=rr(110,170)){ const i=Math.floor(dd/SEG)%N; if(Math.abs(CURV[i])>1/80) continue; const p=PTS[i], S=SIDE[i], T=TAN[i]; side=-side;
+  for(let dd=70; dd<LEN-40; dd+=rr(55,85)){ const i=Math.floor(dd/SEG)%N; if(Math.abs(CURV[i])>1/60) continue; const p=PTS[i], S=SIDE[i], T=TAN[i]; side=-side;
    const o=side*(HW+7.5), x=p.x+S.x*o, z=p.z+S.z*o; if(blocked(x,z,4)||!freeSpot(x,z,6)) continue;
    // face back along the road and a little toward it
    const nx=-T.x*0.75-side*S.x*0.66, nz=-T.z*0.75-side*S.z*0.66, ry=Math.atan2(nx,nz);
@@ -580,7 +582,14 @@ function buildWorld(){
    const face=new THREE.Mesh(new THREE.PlaneGeometry(12,4.5),bms[k%bms.length]); face.position.set(0,10.3,0); g.add(face);
    const face2=new THREE.Mesh(new THREE.PlaneGeometry(12,4.5),bms[(k+5)%bms.length]); face2.position.set(0,10.3,-0.4); face2.rotation.y=Math.PI; g.add(face2);
    const walk=new THREE.Mesh(new THREE.BoxGeometry(12.6,0.12,0.9),poleM); walk.position.set(0,7.9,0.35); g.add(walk);
-   g.userData.billboard=1; world.add(g); placed.push({x,z,r:7}); k++; } }
+   g.userData.billboard=1; world.add(g); placed.push({x,z,r:7}); k++; }
+  // banners stretched over the road with a name on each side
+  for(let dd=140; dd<LEN-60; dd+=rr(170,240)){ const i=Math.floor(dd/SEG)%N; if(Math.abs(CURV[i])>1/70) continue; const p=PTS[i], T=TAN[i];
+   const g=new THREE.Group(); g.position.set(p.x,0,p.z); g.rotation.y=Math.atan2(T.x,T.z); const span=HW*2+3.4;
+   for(const sx of [-1,1]){ const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.24,9,10),poleM); pole.position.set(sx*span/2,4.5,0); pole.castShadow=true; g.add(pole); }
+   const bar=new THREE.Mesh(new THREE.BoxGeometry(span,0.25,0.25),poleM); bar.position.y=8.8; g.add(bar);
+   for(const [rz,kk] of [[0,k],[Math.PI,k+3]]){ const f=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(span-1,13),Math.min(span-1,13)*0.375),bms[kk%bms.length]); f.position.set(0,6.4,rz?-0.05:0.05); f.rotation.y=rz; g.add(f); }
+   g.userData.billboard=1; world.add(g); k++; } }
  // rows of buildings along both sides
  for(const sd of [1,-1]) for(let row=0;row<(CUR.city>0.6?2:1);row++){
   let i=Math.floor(rr(0,10));
