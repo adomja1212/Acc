@@ -169,3 +169,32 @@ export function onlinePanel(opts) {
   setInterval(render, 2000);
   return { el, render, show: (on) => { el.hidden = !on; if (on) render(); } };
 }
+
+// ---- new versions reach every player by themselves ----
+// Every two minutes (and whenever the app comes back to the front) we ask the site whether this page or net.js changed.
+// On the games menu the page reloads at once; inside a game a small bar offers the update, so no match is cut off.
+(function watchUpdates() {
+  if (typeof window === 'undefined' || !/github\.io$/.test(location.hostname) || window.STANDALONE) return;
+  const page = location.pathname.split('/').pop() || 'index.html';
+  const files = [page, 'net.js'];
+  const tags = {};
+  let shown = false;
+  const tagOf = async (f) => { try { const r = await fetch(f + '?u=' + Date.now(), { method: 'HEAD', cache: 'no-store' }); if (!r.ok) return ''; return r.headers.get('etag') || r.headers.get('last-modified') || ''; } catch (e) { return ''; } };
+  function reload() { const u = new URL(location.href); u.searchParams.set('v', Date.now()); location.replace(u.toString()); }
+  function offer() {
+    if (shown) return; shown = true;
+    if (page === 'index.html' && !document.hidden) { reload(); return; }
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = '🔄 في نسخة جديدة من اللعبة، دوس هنا عشان تتحدّث';
+    b.style.cssText = 'position:fixed;z-index:99;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);border:2px solid #ffd166;border-radius:14px;background:rgba(20,8,12,.92);color:#fff;font:800 14px Cairo,sans-serif;padding:8px 14px;max-width:92vw;box-shadow:0 6px 20px rgba(0,0,0,.4)';
+    b.onclick = reload; document.body.appendChild(b);
+  }
+  async function check() {
+    if (shown) return;
+    let changed = false;
+    for (const f of files) { const t = await tagOf(f); if (!t) continue; if (tags[f] === undefined) tags[f] = t; else if (tags[f] !== t) changed = true; }
+    if (changed) offer();
+  }
+  check(); setInterval(check, 120000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (shown && page === 'index.html') reload(); else check(); } });
+})();

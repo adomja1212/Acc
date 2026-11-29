@@ -174,5 +174,6 @@ function musBtn(){ $('bMus').textContent=AU.on?'🎵':'🔇'; }
 $('bMus').onclick=()=>{ initAudio(); AU.on=!AU.on; try{ localStorage.setItem('col-mus',AU.on?'1':'0'); }catch(e){} if(AU.bgm){ if(AU.on) AU.bgm.start(); else AU.bgm.stop(); } musBtn(); };
 musBtn(); setColor('#ff5e5e'); setTool('fill'); renderGallery();
 </script>
+<script type="module" src="net.js"></script>
 </body>
 </html>
