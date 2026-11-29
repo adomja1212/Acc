@@ -156,7 +156,7 @@ jobs:
             for n in ic_launcher ic_launcher_round ic_launcher_foreground; do cp ../android-res/war-icons/$d.png $RES/mipmap-$d/$n.png; done
           done
           mkdir -p android/app/src/main/java/eg/streetwar/game
-          sed 's/package eg.tuktuk.rally;/package eg.streetwar.game;/' ../android-res/MainActivity.java > android/app/src/main/java/eg/streetwar/game/MainActivity.java
+          cp ../android-res/WarActivity.java android/app/src/main/java/eg/streetwar/game/MainActivity.java
           sed -i -E "s/versionCode [0-9]+/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]*\"/versionName \"1.${{ github.run_number }}\"/" android/app/build.gradle
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#&\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />#' $M

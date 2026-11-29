@@ -90,6 +90,30 @@ h3.sub{margin:14px 0 0;font:400 22px Lalezar,Cairo;color:#ffd98a}
 #cfgRoom .seg[aria-disabled=true]{opacity:.65;pointer-events:none}
 .sqs.many{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}.sqs.many .sq{padding:5px}.sqs.many .sq h3{font-size:16px}.sqs.many .sq ul{min-height:0;font-size:11px}.sqs.many .sq button{min-height:28px}
 @media (max-width:620px){ .lobg{grid-template-columns:1fr} .menu{position:static} }
+/* the lobby is a hall: your player stands in the middle, the menu slides in from the right */
+#lobby.hall{padding:0;background:#0d0507;overflow:hidden;display:block}
+.pvhall{position:absolute;inset:0;touch-action:none}.pvhall canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hBrand{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);pointer-events:none}
+.hBrand b{font:400 clamp(34px,6vw,54px)/1 Lalezar,Cairo;color:var(--sf);text-shadow:3px 3px 0 var(--red);letter-spacing:1px}
+.hMenuBtn{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:3;width:56px;height:56px;border-radius:16px;border:2px solid #ffd166;background:rgba(34,9,15,.85);color:#ffd166;font:800 30px/1 Cairo;display:grid;place-items:center}
+.hName{position:absolute;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));display:grid;justify-items:start;gap:2px;text-align:start;max-width:34vw;background:rgba(20,5,9,.55);border-radius:14px;padding:6px 16px}
+.hName b{font-size:20px}.hName small{opacity:.8;font-size:12px}
+.hName button{margin-top:4px;border:0;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font:800 13px Cairo;padding:4px 12px;min-height:32px}
+.hBot{position:absolute;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));display:grid;justify-items:end;gap:6px;max-width:44vw}
+.hBot p{margin:0;font-size:12px;opacity:.8;text-align:end;background:rgba(20,5,9,.5);border-radius:8px;padding:2px 8px}
+.hStart{display:grid;justify-items:center;border:0;border-radius:18px;padding:8px 34px 10px;min-width:210px;background:linear-gradient(180deg,#ffd166,#f4a000);color:#2a0f00;box-shadow:0 5px 0 #a86a00,0 10px 24px rgba(0,0,0,.45)}
+.hStart small{font:800 13px Cairo}.hStart b{font:400 40px/1 Lalezar,Cairo}
+.hStart:active{transform:translateY(3px);box-shadow:0 2px 0 #a86a00}
+.drawBack{position:absolute;inset:0;z-index:4;background:rgba(0,0,0,.45)}
+.drawer{position:absolute;top:0;right:0;bottom:0;z-index:5;width:min(340px,86vw);background:rgba(28,8,13,.97);border-left:2px solid rgba(255,183,3,.45);padding:calc(10px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 14px 14px;overflow-y:auto;transform:translateX(105%);transition:transform .22s ease;box-shadow:-10px 0 30px rgba(0,0,0,.5)}
+.drawer.on{transform:none}
+.dHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.dHead b{font:400 30px Lalezar,Cairo;color:#ffd98a}
+.dHead button{width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.12);color:#fff;font:800 20px Cairo}
+.drawer .menu{position:static;margin-bottom:12px}
+/* settings open as a side panel on the right too */
+#gameOv.side{padding:0;align-items:stretch;background:rgba(0,0,0,.45)}
+#gameOv.side .card{margin:0 0 0 auto;width:min(560px,94vw);min-height:100%;border-radius:0;border-width:0 0 0 2px;overflow-y:auto}
+
 .credits{display:block;margin-top:10px;font-size:10px;line-height:1.4;opacity:.55;text-align:left}
 #mapOv{z-index:38}
 .mapg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}
@@ -238,25 +262,31 @@ html.rot body.touch #hpBox{top:calc(12px + env(safe-area-inset-top,0px));left:17
   <button class="go" id="setDone">تمام</button>
  </div>
 </div></div></div>
-<div class="ov" id="lobby" hidden><div class="card wide"><div class="truck"></div><div class="in lobg">
- <nav class="menu">
-  <div class="brand"><b>SWE War</b></div>
-  <button class="mi main" id="startBR">🪂 SWE باتل رويال<small id="brSub">٢٥ فريق · ١٠٠ لاعب · ١٢ منطقة</small></button>
-  <button class="mi" id="train">⚔️ ماتش المدينة<small>٥ فرق في المدينة</small></button>
-  <button class="mi" id="openW">🌍 العالم المفتوح<small>زومبي، ذئاب، جيش ومدنيين</small></button>
-  <button class="mi" id="quick">👥 ادخل ماتش صحابك</button>
-  <button class="mi" id="newTeam">➕ اعمل قاعة لصحابك</button>
-  <button class="mi" id="openSet">🧍 شخصيتي</button>
-  <button class="mi" id="openGame">⚙️ الإعدادات</button>
-  <button class="mi out" id="toHub">→ رجوع لقايمة الألعاب</button>
- </nav>
- <div class="lmain">
-  <div class="merow"><div class="pvs" id="pvLobby"></div><div class="mei"><b id="meName"></b><small id="meDesc"></small></div></div>
+<div class="ov hall" id="lobby" hidden>
+ <div class="pvhall" id="pvLobby"></div>
+ <button class="hMenuBtn" id="hMenu" type="button" aria-label="القايمة والإعدادات" aria-expanded="false">☰</button>
+ <div class="hName"><b id="meName"></b><small id="meDesc"></small><button type="button" id="hChar">🧍 غيّر شخصيتك</button></div>
+ <div class="hBot">
   <p id="lobStat">بنوصل…</p>
-  <span class="lbl">ماتشات مفتوحة</span><ul class="nlist" id="rooms"></ul>
+  <button class="hStart" id="hStart" type="button"><small>🪂 SWE باتل رويال</small><b>ابدأ</b></button>
  </div>
-</div></div></div>
-<div class="ov" id="gameOv" hidden><div class="card wide"><div class="truck"></div><div class="in">
+ <div class="drawBack" id="drawBack" hidden></div>
+ <aside class="drawer" id="drawer" aria-label="القايمة والإعدادات">
+  <div class="dHead"><b>القايمة</b><button type="button" id="drawX" aria-label="اقفل">✕</button></div>
+  <nav class="menu">
+   <button class="mi main" id="startBR">🪂 SWE باتل رويال<small id="brSub">٢٥ فريق · ١٠٠ لاعب · ١٢ منطقة</small></button>
+   <button class="mi" id="train">⚔️ ماتش المدينة<small>٥ فرق في المدينة</small></button>
+   <button class="mi" id="openW">🌍 العالم المفتوح<small>زومبي، ذئاب، جيش ومدنيين</small></button>
+   <button class="mi" id="quick">👥 ادخل ماتش صحابك</button>
+   <button class="mi" id="newTeam">➕ اعمل قاعة لصحابك</button>
+   <button class="mi" id="openSet">🧍 شخصيتي</button>
+   <button class="mi" id="openGame">⚙️ الإعدادات</button>
+   <button class="mi out" id="toHub">→ رجوع لقايمة الألعاب</button>
+  </nav>
+  <span class="lbl">ماتشات مفتوحة</span><ul class="nlist" id="rooms"></ul>
+ </aside>
+</div>
+<div class="ov side" id="gameOv" hidden><div class="card wide"><div class="truck"></div><div class="in">
  <h2>الإعدادات</h2>
  <div class="setgrid">
   <div><span class="lbl">جودة الجرافيك</span><div class="seg" id="qual"><button data-q="low">عادية</button><button data-q="med">عالية</button><button data-q="high">واقعية</button><button data-q="ultra">أقصى</button></div></div>
@@ -1750,7 +1780,7 @@ function ghostUpd(g,dt){ const n=g.net; if(!n) return; const s=n.s; const age=cl
 function backToRoom(){ stopMusic(); clearFighters(); resetVehicles(); state='room'; showRoom(); }
 
 // ================= UI: lobby and room =================
-function showLobby(){ OPENW=false; BRM=false; $('brBar').hidden=true; $('bMap').hidden=true; $('mapOv').hidden=true; if(OW.beacon) OW.beacon.visible=false; OP.show(true); pvMount('pvLobby'); $('kitBtn').hidden=true; $('kit').hidden=true; $('arsBtn').hidden=true; closeArsenal(); $('hud').hidden=true; $('tools').hidden=true; $('roomOv').hidden=true; $('lobby').hidden=false; demoStart(); renderLobby(); voiceUI(); }
+function showLobby(){ drawer(false); OPENW=false; BRM=false; $('brBar').hidden=true; $('bMap').hidden=true; $('mapOv').hidden=true; if(OW.beacon) OW.beacon.visible=false; OP.show(true); pvMount('pvLobby'); $('kitBtn').hidden=true; $('kit').hidden=true; $('arsBtn').hidden=true; closeArsenal(); $('hud').hidden=true; $('tools').hidden=true; $('roomOv').hidden=true; $('lobby').hidden=false; demoStart(); renderLobby(); voiceUI(); }
 function showRoom(){ OP.show(true); pvMount('pvRoom'); $('kitBtn').hidden=true; $('kit').hidden=true; $('arsBtn').hidden=true; closeArsenal(); $('hud').hidden=true; $('tools').hidden=true; $('lobby').hidden=true; $('roomOv').hidden=false; demoStart(); renderRoom(); voiceSync(); }
 function renderLobby(){ if($('lobby').hidden) return; if(!NET.lobby){ $('lobStat').textContent=NET.off?'مش متصل بالنت. تقدر تلعب تدريب لوحدك.':'بنوصل…'; return; }
  $('lobStat').textContent='اعمل أوضة وصحابك اللي فاتحين اللعبة هيلاقوها هنا، أو ادخل ماتش مفتوح.';
@@ -1800,18 +1830,43 @@ function pvInit(){ if(PV.r) return; try{ const cv=document.createElement('canvas
  PV.scene=new THREE.Scene(); PV.scene.add(new THREE.HemisphereLight(0xfff0e0,0x3a2a24,1.1)); const k=new THREE.DirectionalLight(0xfff2e0,2.4); k.position.set(2,4,3); PV.scene.add(k); const rim=new THREE.DirectionalLight(0x9fc3ff,2); rim.position.set(-3,3,-3); PV.scene.add(rim);
  if(HDRTEX){ try{ const pm=new THREE.PMREMGenerator(PV.r); PV.scene.environment=pm.fromEquirectangular(HDRTEX).texture; PV.scene.environmentIntensity=0.7; }catch(e){} }
  const disc=new THREE.Mesh(new THREE.CircleGeometry(0.75,40).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x2a1a1e,roughness:.9,transparent:true,opacity:.85})); PV.scene.add(disc);
- PV.cam=new THREE.PerspectiveCamera(30,1,0.1,50); }
+ PV.cam=new THREE.PerspectiveCamera(30,1,0.1,60); PV.disc=disc; PV.hall=makeHall(); PV.hall.visible=false; PV.scene.add(PV.hall); }
+// the lobby hall: polished floor, a stage with a gold ring, lit walls and a big SWE sign
+function makeHall(){ const g=new THREE.Group();
+ const floor=new THREE.Mesh(new THREE.CircleGeometry(16,64).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x1b1013,roughness:.28,metalness:.35})); floor.position.y=-0.002; g.add(floor);
+ const stage=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.32,0.12,48),new THREE.MeshStandardMaterial({color:0x2b1b20,roughness:.4,metalness:.5})); stage.position.y=-0.06; g.add(stage);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(1.29,0.025,8,64).rotateX(Math.PI/2),new THREE.MeshStandardMaterial({color:0xffc04a,emissive:0xffa000,emissiveIntensity:1.6})); ring.position.y=0.005; g.add(ring);
+ const wall=new THREE.Mesh(new THREE.CylinderGeometry(11,11,9,64,1,true,Math.PI*0.5,Math.PI),new THREE.MeshStandardMaterial({color:0x3a1219,roughness:.8,side:THREE.BackSide})); wall.position.y=4.4; g.add(wall);
+ const strip=new THREE.MeshStandardMaterial({color:0xffd166,emissive:0xffb000,emissiveIntensity:2});
+ for(let i=0;i<9;i++){ const a=Math.PI*0.5+Math.PI*(i+0.5)/9; const b=new THREE.Mesh(new THREE.BoxGeometry(0.12,7,0.12),strip); b.position.set(Math.sin(a)*10.8,3.6,Math.cos(a)*10.8); g.add(b); }
+ const cv=document.createElement('canvas'); cv.width=1024; cv.height=256; const x=cv.getContext('2d'); x.fillStyle='#e63946'; x.fillRect(0,0,1024,256); x.fillStyle='#ffd166'; x.fillRect(0,0,1024,14); x.fillRect(0,242,1024,14);
+ x.font='bold 150px Lalezar, Cairo, sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillStyle='#7d1520'; x.fillText('SWE WAR',520,136); x.fillStyle='#fff3d6'; x.fillText('SWE WAR',512,128);
+ const tex=new THREE.CanvasTexture(cv); tex.colorSpace=THREE.SRGBColorSpace; const sign=new THREE.Mesh(new THREE.PlaneGeometry(6,1.5),new THREE.MeshBasicMaterial({map:tex})); sign.position.set(0,4.1,-10.6); g.add(sign);
+ const spot=new THREE.SpotLight(0xffe2b0,40,14,0.45,0.6,1.2); spot.position.set(0,6,1.5); spot.target.position.set(0,0.9,0); g.add(spot,spot.target);
+ const fill=new THREE.PointLight(0xff6070,6,12,1.5); fill.position.set(-3,2.2,-3); g.add(fill); const fill2=new THREE.PointLight(0x7fb0ff,5,12,1.5); fill2.position.set(3.5,2.4,-2.5); g.add(fill2);
+ return g; }
 function pvBuild(){ const key=MYGEN+MYOUT; if(PV.key===key&&PV.c) return; PV.key=key; if(PV.c){ PV.scene.remove(PV.c.root); PV.scene.remove(PV.c.wg); } PV.c=makeChar(MYOUT,PROFILE.n,true,MYGEN,PV.scene); }
 function pvMount(id){ if(!SOLDIER) return; pvInit(); if(!PV.r) return; const slot=id&&$(id); PV.slot=slot||null; if(slot&&PV.cv.parentNode!==slot) slot.appendChild(PV.cv); meInfo(); }
 function pvRender(dt){ const sl=PV.slot; if(!sl||!PV.r||sl.offsetParent===null) return; const w=sl.clientWidth, h=sl.clientHeight; if(!w||!h) return;
  if(PV.cv.width!==Math.round(w*PV.r.getPixelRatio())||PV.cv.height!==Math.round(h*PV.r.getPixelRatio())){ PV.r.setSize(w,h,false); }
- pvBuild(); PV.yaw+=dt*0.55; const c=PV.c; c.root.rotation.y=PV.yaw; animChar(c,{spd:0,pitch:0,yaw:PV.yaw,w:KIT.fav|0,aim:false,atk:0,thr:0,dead:false,pose:null,drive:false,y:0,kick:0},dt);
- const tall=h>w*1.1; PV.cam.aspect=w/h; PV.cam.fov=tall?32:30; PV.cam.position.set(0,1.0,tall?5.2:4.4); PV.cam.lookAt(0,0.92,0); PV.cam.updateProjectionMatrix(); PV.r.render(PV.scene,PV.cam); }
+ const hall=sl.id==='pvLobby'; if(PV.hall.visible!==hall){ PV.hall.visible=hall; PV.disc.visible=!hall; PV.scene.background=hall?new THREE.Color(0x0d0507):null; PV.scene.fog=hall?new THREE.Fog(0x0d0507,9,22):null; PV.r.setPixelRatio(Math.min(devicePixelRatio,hall?1.5:2)); }
+ pvBuild(); if(!hall) PV.yaw+=dt*0.55; else if(!PV.drag) PV.yaw+=(0.35-PV.yaw)*Math.min(1,dt*0.6); const c=PV.c; c.root.rotation.y=PV.yaw; animChar(c,{spd:0,pitch:0,yaw:PV.yaw,w:KIT.fav|0,aim:false,atk:0,thr:0,dead:false,pose:null,drive:false,y:0,kick:0},dt);
+ const tall=h>w*1.1; PV.cam.aspect=w/h; PV.cam.fov=tall?32:30; if(hall){ PV.cam.fov=tall?40:34; PV.cam.position.set(0,1.25,tall?6.4:5.2); PV.cam.lookAt(0,0.98,0); } else { PV.cam.position.set(0,1.0,tall?5.2:4.4); PV.cam.lookAt(0,0.92,0); } PV.cam.updateProjectionMatrix(); PV.r.render(PV.scene,PV.cam); }
 function meInfo(){ const d=(MYGEN==='f'?'بنت':'ولد')+' · لبس '+outfitOf(MYOUT).name; $('meName').textContent=PROFILE.n; $('meDesc').textContent=d; $('roomMe').textContent=PROFILE.n+' · '+d;
  document.querySelectorAll('#gen button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===MYGEN)); }
 let setBack='pvLobby';
 function openSettings(){ setBack=state==='room'?'pvRoom':'pvLobby'; $('setOv').hidden=false; renderOutfits(); pvMount('pvSet'); }
-$('openSet').onclick=openSettings;
+$('openSet').onclick=()=>{ drawer(false); openSettings(); };
+// the side menu
+function drawer(on){ $('drawer').classList.toggle('on',on); $('drawBack').hidden=!on; $('hMenu').setAttribute('aria-expanded',on); }
+$('hMenu').onclick=()=>drawer(!$('drawer').classList.contains('on'));
+$('drawX').onclick=$('drawBack').onclick=()=>drawer(false);
+$('hStart').onclick=()=>{ drawer(false); $('startBR').onclick(); };
+$('hChar').onclick=()=>$('openSet').onclick();
+// turn your player round with a finger
+{ let dx=null; const el=$('pvLobby'); el.addEventListener('pointerdown',e=>{ dx=e.clientX; PV.drag=true; el.setPointerCapture&&el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointermove',e=>{ if(dx===null) return; PV.yaw+=(e.clientX-dx)*0.012; dx=e.clientX; });
+  const up=()=>{ dx=null; PV.drag=false; }; el.addEventListener('pointerup',up); el.addEventListener('pointercancel',up); }
 // ---- match settings (room owner, or your own games against the computer) and game settings ----
 const CFGDEF=[['m','نوع الماتش',[['br','🪂 SWE باتل رويال'],['city','⚔️ المدينة (٥ فرق)']]],['nt','عدد الفرق (كل فريق ٤)',[[5,'٥'],[10,'١٠'],[15,'١٥'],[20,'٢٠'],[25,'٢٥']]],
  ['lvl','مستوى الكمبيوتر',[[0,'سهل'],[1,'عادي'],[2,'صعب']]],['an','الحيوانات المفترسة',[[0,'مفيش'],[1,'شوية'],[2,'كتير']]]];
@@ -1823,9 +1878,9 @@ $('cfgRoom').onclick=e=>{ if(NET.host) cfgClick(e); }; $('cfgSolo').onclick=cfgC
 function renderGameSet(){ document.querySelectorAll('#gameOv .seg[data-set]').forEach(sg=>{ const k=sg.dataset.set, cur=k==='snd'?(AU.on?1:0):SETS[k]; sg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===+cur))); }); }
 $('gameOv').addEventListener('click',e=>{ const b=e.target.closest('.seg[data-set] button[data-v]'); if(!b) return; const k=b.parentNode.dataset.set, v=+b.dataset.v;
  if(k==='snd'){ if(!!v!==AU.on) $('bSnd').onclick(); } else { SETS[k]=v; saveSets(); if(k==='music'&&AU.bgm){ if(v&&AU.on) AU.bgm.start(); else AU.bgm.stop(); } } renderGameSet(); });
-$('openGame').onclick=()=>{ initAudio(); renderGameSet(); renderCfg(); $('gameOv').hidden=false; };
+$('openGame').onclick=()=>{ initAudio(); drawer(false); renderGameSet(); renderCfg(); $('gameOv').hidden=false; };
 $('gameDone').onclick=()=>{ $('gameOv').hidden=true; };
-$('startBR').onclick=()=>{ initAudio(); startSWE(); };
+$('startBR').onclick=()=>{ initAudio(); drawer(false); startSWE(); };
 // ================= SWE: a helicopter for every squad, then land or jump anywhere on the 12 regions =================
 let BRM=false, BOTAIM=1; const BR={helis:[],c:null,simT:0,hudT:0,place:0,myDrop:null};
 const BRR=()=>[CITY,...REGIONS];
@@ -1956,7 +2011,7 @@ function render(dt){ if(me){ updCamera(dt); sun.target.position.set(me.x,0,me.z)
  else if(DEMO.on&&bots.length){ let n=0; const c=new THREE.Vector3(); for(const b of bots) if(b.alive){ c.x+=b.x; c.z+=b.z; n++; } if(n){ c.multiplyScalar(1/n); DEMO.c.lerp(c,Math.min(1,dt*1.5)); }
   DEMO.ang+=dt*0.1; const R=VW()<VH()?26:19; camera.position.set(DEMO.c.x+Math.sin(DEMO.ang)*R,7.5,DEMO.c.z+Math.cos(DEMO.ang)*R); camera.lookAt(DEMO.c.x,1.3,DEMO.c.z); camera.fov=55; camera.updateProjectionMatrix(); sun.target.position.set(DEMO.c.x,0,DEMO.c.z); } else { const t=performance.now()/9000; camera.position.set(Math.sin(t)*70,28,Math.cos(t)*70); camera.lookAt(0,0,0); camera.fov=60; camera.updateProjectionMatrix(); sun.target.position.set(0,0,0); }
  sun.position.copy(sun.target.position).addScaledVector(lightDir,140); updAtmos(dt); grade.uniforms.tm.value=(grade.uniforms.tm.value+1)%1000; if(QUAL==='low') renderer.render(scene,camera); else composer.render(dt); }
-function loop(now){ requestAnimationFrame(loop); const dt=Math.min((now-last)/1000,0.05); last=now; update(dt); render(dt); pvRender(dt); }
+function loop(now){ requestAnimationFrame(loop); const dt=Math.min((now-last)/1000,0.05); last=now; update(dt); if($('lobby').hidden||!PV.r) render(dt); pvRender(dt); }
 
 // ================= boot =================
 (async()=>{
