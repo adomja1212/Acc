@@ -31,10 +31,11 @@ h1{font-family:Lalezar,Cairo,sans-serif;font-weight:400;font-size:clamp(48px,9vw
 .sw{display:flex;gap:8px;flex-wrap:wrap}
 .sw button{width:34px;height:34px;border-radius:50%;border:3px solid transparent;outline:2px solid rgba(255,255,255,.25);cursor:pointer}
 .sw button[aria-pressed=true]{border-color:#fff;outline-color:var(--sf)}
-.apps{display:flex;flex-wrap:wrap;gap:22px 26px;padding:8px 4px}
-.app{display:grid;justify-items:center;gap:8px;width:104px;text-decoration:none;color:var(--ink)}
-.app b{font-size:15px;font-weight:800;text-align:center;line-height:1.25}
-.ico{display:block;width:96px;height:96px;border-radius:24px;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.12);transition:transform .12s}
+.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:20px 12px;padding:8px 4px}
+@media (max-width:600px){ .apps{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 8px} }
+.app{display:grid;justify-items:center;align-content:start;gap:6px;width:100%;text-decoration:none;color:var(--ink)}
+.app b{font-size:14px;font-weight:800;text-align:center;line-height:1.25}
+.ico{display:block;width:min(96px,100%);aspect-ratio:1;height:auto;border-radius:22%;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.12);transition:transform .12s}
 .ico img{width:100%;height:100%;object-fit:cover;display:block}
 .ico.tuk{background:radial-gradient(circle at 50% 30%,#ffe4a8,#ff9e57 55%,#c8502e)}
 .ico.tuk{background:#0b0f2a}
