@@ -365,3 +365,14 @@
 وارد (سداد)|Received (repayment)|Recibido (reembolso)
 أقساط مخصومة من السركي|Installments deducted from payroll|Cuotas descontadas de la nómina
 الرصيد|Balance|Saldo
+تجاهل — لا يدخل في السركي|Ignore — not in the payslip|Ignorar — no entra en el recibo
+يُربط بـ|Linked to|Vinculado a
+عمود الشيت|Sheet column|Columna de la hoja
+مثال (أول موظف)|Example (first employee)|Ejemplo (primer empleado)
+إجمالي العمود|Column total|Total de la columna
+الرقم القومي|National ID|Documento nacional
+رقم الموبايل|Mobile number|Número de móvil
+رقم الحساب البنكي|Bank account no.|N.º de cuenta bancaria
+الموقع|Site|Ubicación
+القطاع|Sector|Sector
+طريقة صرف الراتب|Salary payment method|Método de pago del salario
