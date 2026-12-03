@@ -379,3 +379,11 @@
 الشيت كما هو|Sheet as is|Hoja tal cual
 ملخص السركي|Payslip summary|Resumen de nómina
 تصدير الشيت Excel|Export sheet to Excel|Exportar hoja a Excel
+بنود السركي (من أعمدة الشيت)|Payslip items (from sheet columns)|Conceptos del recibo (de las columnas)
+حفظ بنود السركي|Save payslip items|Guardar conceptos
+الرجوع للبنود التلقائية|Reset to automatic items|Volver a conceptos automáticos
+استلام السركي|Payslip received|Recibo recibido
+توقيع الموظف|Employee signature|Firma del empleado
+استحقاق|Earning|Devengo
+استقطاع|Deduction|Deducción
+بيان (معلومة)|Info|Información
