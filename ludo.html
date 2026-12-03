@@ -44,7 +44,11 @@ h1{font-size:56px}h2{font-size:38px}
 /* game */
 #game{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;align-items:center;justify-items:center;padding:calc(8px + env(safe-area-inset-top,0px)) 8px calc(10px + env(safe-area-inset-bottom,0px))}
 #top{width:min(100%,720px);display:flex;justify-content:space-between;align-items:center;gap:8px}
-#top button{width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:20px}
+#top button{width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:20px;flex:none;position:relative}
+#top #turnTxt{flex:1;min-width:0}
+#top button.on{box-shadow:0 0 0 2px #3dff6b,0 0 12px rgba(61,255,107,.6)}
+#top button.mute{opacity:.6}#top button.mute::after{content:'';position:absolute;left:8px;right:8px;top:50%;height:3px;background:#ff4d4d;transform:rotate(-40deg);border-radius:2px}
+.vrow{display:flex;gap:8px;margin-top:8px}.vrow button{flex:1;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font:800 15px Cairo;padding:8px 4px;min-height:44px}
 #turnTxt{background:rgba(0,0,0,.25);border-radius:999px;padding:6px 16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #boardWrap{position:relative;width:var(--B);height:calc(var(--B) + 190px);display:grid;grid-template-rows:95px var(--B) 95px}
 #bd{width:var(--B);height:var(--B);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.45);background:#fff;touch-action:none;grid-row:2}
@@ -116,11 +120,12 @@ h1{font-size:56px}h2{font-size:38px}
  <label class="tog" id="fillRow"><input type="checkbox" id="fillCpu" checked> كمّل الأماكن الفاضية بالكمبيوتر</label>
  <button class="go" id="startG">ابدأ</button>
  <div class="row2"><button class="go ghost" id="invite">انسخ رابط الدعوة</button><button class="go ghost" id="leaveR">اخرج</button></div>
+<div class="vrow"><button id="rMic" hidden>🎤 افتح المايك</button><button id="rSpk" hidden>🔊 الصوت شغال</button></div>
  <p id="invMsg" style="font-size:13px;opacity:.85;overflow-wrap:anywhere"></p>
 </div></div></div>
 
 <div id="game" hidden>
- <div id="top"><button id="bExit" aria-label="خروج">✕</button><div id="turnTxt"></div><button id="bSnd" aria-label="الصوت">🔊</button></div>
+ <div id="top"><button id="bExit" aria-label="خروج">✕</button><button id="vMic" hidden aria-label="المايك">🎤</button><button id="vSpk" hidden aria-label="صوت اللاعبين">🔊</button><div id="turnTxt"></div><button id="bSnd" aria-label="الصوت">🔊</button></div>
  <div id="boardWrap"><canvas id="bd"></canvas></div>
  <div id="bottom"><button id="bEmo" aria-label="إيموجي">😀</button><button id="bGift" aria-label="هدية">🎁</button><div class="coins"><i>🪙</i><b>٠</b></div></div>
 </div>
@@ -296,7 +301,7 @@ $('toLobby').onclick=()=>{ $('endOv').hidden=true; leave(); };
 function askConfirm(t,q,yes){ $('cfT').textContent=t; $('cfQ').textContent=q; $('confirm').hidden=false; $('cfYes').onclick=()=>{ $('confirm').hidden=true; yes(); }; }
 $('cfNo').onclick=()=>$('confirm').hidden=true;
 $('bExit').onclick=()=>askConfirm('خروج','هل تريد الخروج من الجولة؟',leave);
-function leave(){ G=null; if(NET.room){ const r=NET.room; NET.room=null; NET.host=false; try{ r.leave(); }catch(e){} } MODE='cpu'; show('lobby'); renderLobby(); }
+function leave(){ G=null; voiceLeave(); if(NET.room){ const r=NET.room; NET.room=null; NET.host=false; try{ r.leave(); }catch(e){} } MODE='cpu'; show('lobby'); renderLobby(); }
 $('toHub').onclick=()=>{ location.href='index.html'; };
 // ================= coins and gifts (game coins, kept on this phone; not real money) =================
 const WAL={c:1000,day:'',got:{},paid:0}; try{ Object.assign(WAL,JSON.parse(localStorage.getItem('ludo-wallet')||'{}')); }catch(e){}
@@ -344,7 +349,7 @@ const OP=onlinePanel({getLobby:()=>NET.lobby,getName:()=>PROFILE.n,setName:n=>{ 
 function roomPeers(){ return NET.room?NET.room.peers().filter(p=>p.presence&&typeof p.presence.n==='string'):[]; }
 function hostPeer(){ return roomPeers().find(p=>p.presence.hs===1)||null; }
 function announce(){ if(!NET.lobby) return; NET.lobby.presence({pl:{n:PROFILE.n,c:PROFILE.c,st:NET.room?'wait':'lobby',game:'ludo',code:NET.room?NET.code:null},lopen:NET.host&&(!G||G.over)?{code:NET.code,n:PROFILE.n,k:roomPeers().length,t:Date.now()}:null}).catch(()=>{}); }
-function pushPresence(){ const R=NET.room; if(!R) return; const p={n:PROFILE.n,c:PROFILE.c,hs:NET.host?1:0,a:NET.act,e:NET.emo,gf:NET.gift||null}; if(NET.host) p.g=G; R.presence(p).catch(()=>{}); }
+function pushPresence(){ const R=NET.room; if(!R) return; const p={n:PROFILE.n,c:PROFILE.c,hs:NET.host?1:0,vm:VOICE.mic?1:0,a:NET.act,e:NET.emo,gf:NET.gift||null}; if(NET.host) p.g=G; R.presence(p).catch(()=>{}); }
 function renderLobby(){ if($('lobby').hidden) return; if(!NET.lobby){ $('lobStat').textContent=NET.off?'مش متصل بالنت. تقدر تلعب ضد الكمبيوتر.':'بنوصل…'; $('rooms').innerHTML='<li class="empty">—</li>'; return; }
  $('lobStat').textContent='العب مع صحابك أونلاين (٢ لـ ٤ لاعبين) أو ضد الكمبيوتر.';
  const rooms=NET.lobby.peers().filter(p=>!p.sameTab&&p.presence&&p.presence.lopen&&/^ludo-[a-z0-9]{4,10}$/.test(p.presence.lopen.code||'')).map(p=>p.presence.lopen);
@@ -352,7 +357,7 @@ function renderLobby(){ if($('lobby').hidden) return; if(!NET.lobby){ $('lobStat
 $('rooms').onclick=e=>{ const b=e.target.closest('button[data-code]'); if(b&&!b.disabled) joinRoom(b.dataset.code,false); };
 $('quick').onclick=()=>{ const b=document.querySelector('#rooms button[data-code]:not(:disabled)'); if(b) joinRoom(b.dataset.code,false); else joinRoom('ludo-'+Math.random().toString(36).slice(2,8),true); };
 $('newRoom').onclick=()=>joinRoom('ludo-'+Math.random().toString(36).slice(2,8),true);
-async function joinRoom(code,host){ initAudio(); if(!NET.lobby||NET.room) return; try{ const r=await NET.lobby.join(code); NET.room=r; NET.code=code; NET.host=host; NET.seenAct={}; NET.seenEmo={}; NET.seenGift={}; MODE='net'; G=null; r.onPeers(()=>renderRoom(),()=>leave()); show('roomOv'); renderRoom(); pushPresence(); announce(); }catch(e){ $('lobStat').textContent='مقدرناش ندخل الأوضة دي.'; } }
+async function joinRoom(code,host){ initAudio(); if(!NET.lobby||NET.room) return; try{ const r=await NET.lobby.join(code); NET.room=r; NET.code=code; NET.host=host; NET.seenAct={}; NET.seenEmo={}; NET.seenGift={}; MODE='net'; G=null; r.onPeers(()=>{ renderRoom(); voiceSync(); },()=>leave()); voiceJoin(r); show('roomOv'); renderRoom(); pushPresence(); announce(); }catch(e){ $('lobStat').textContent='مقدرناش ندخل الأوضة دي.'; } }
 function renderRoom(){ if($('roomOv').hidden) return; const ps=roomPeers().slice(0,4); const H=hostPeer();
  $('seats').innerHTML=[0,1,2,3].map(s=>{ const p=ps[s]; return `<div class="seat" style="--c:${SC[s]}"><i></i><div><b>${p?esc(String(p.presence.n).slice(0,14))+(p.sameTab?' (إنت)':''):(($('fillCpu').checked&&NET.host)?'كمبيوتر 🤖':'مستني لاعب…')}</b><small>${SN[s]}</small></div></div>`; }).join('');
  $('roomInfo').textContent=NET.host?'إنت صاحب الأوضة. ابدأ وقت ما صحابك يدخلوا.':'مستنيين صاحب الأوضة يبدأ…'+(!H?' (صاحب الأوضة خرج)':'');
@@ -373,6 +378,37 @@ function netTick(){ NET.lobT-=0.016; if(NET.lobT<=0){ NET.lobT=1.5; announce(); 
 renderCoins();
 // a free gift of coins once a day
 { const today=new Date().toDateString(); if(WAL.day!==today){ const first=!WAL.day; WAL.day=today; saveWal(); if(!first) setTimeout(()=>addCoins(100,'هدية النهارده'),800); } }
+// ================= voice: everyone in the room hears each other; either can close the mic or the sound at any time =================
+const VOICE={mic:null,sentTo:new Set(),spk:true,els:new Map(),off:null,busy:false};
+function voiceUI(){ const on=!!(MODE==='net'&&NET.room&&NET.room.streamTo);
+ for(const id of ['vMic','vSpk','rMic','rSpk']) $(id).hidden=!on; if(!on) return;
+ $('vMic').classList.toggle('on',!!VOICE.mic); $('vMic').classList.toggle('mute',!VOICE.mic); $('vSpk').classList.toggle('mute',!VOICE.spk);
+ $('rMic').textContent=VOICE.mic?'🎤 اقفل المايك':'🎤 افتح المايك'; $('rSpk').textContent=VOICE.spk?'🔊 الصوت شغال':'🔇 الصوت مقفول'; }
+function voiceSync(){ const R=NET.room; if(!R||!R.streamTo){ voiceUI(); return; } const mates=new Set(roomPeers().filter(p=>!p.sameTab).map(p=>p.peer));
+ if(VOICE.mic){ const add=[...mates].filter(id=>!VOICE.sentTo.has(id)), rem=[...VOICE.sentTo].filter(id=>!mates.has(id)); if(add.length) R.streamTo(VOICE.mic,add); if(rem.length) R.unstreamTo(VOICE.mic,rem); VOICE.sentTo=new Set(mates); }
+ VOICE.els.forEach((a,id)=>{ a.muted=!VOICE.spk||!mates.has(id); if(!a.muted&&a.paused) a.play().catch(()=>{}); }); voiceUI(); }
+function voiceJoin(r){ if(!r.onStream){ voiceUI(); return; } VOICE.off=r.onStream((stream,id)=>{ let a=VOICE.els.get(id);
+  if(!stream){ if(a){ a.srcObject=null; a.remove(); VOICE.els.delete(id); } return; }
+  if(!a){ a=document.createElement('audio'); a.autoplay=true; a.setAttribute('playsinline',''); a.muted=true; document.body.appendChild(a); VOICE.els.set(id,a); }
+  a.srcObject=stream; voiceSync(); a.play().catch(()=>{}); }); voiceUI(); }
+function micOff(){ const R=NET.room; if(VOICE.mic){ if(R&&R.unstreamTo&&VOICE.sentTo.size) R.unstreamTo(VOICE.mic,[...VOICE.sentTo]); VOICE.mic.getTracks().forEach(t=>t.stop()); } VOICE.mic=null; VOICE.sentTo=new Set(); voiceUI(); pushPresence(); }
+function micHelp(t){ let c=$('micHelp'); if(!c){ c=document.createElement('div'); c.id='micHelp'; c.className='ov'; c.innerHTML='<div class="card"><div class="strip"></div><div class="in"><h2>المايك</h2><p id="micHelpT"></p><button class="go" id="micHelpOk">تمام</button></div></div>'; document.body.appendChild(c); $('micHelpOk').onclick=()=>c.hidden=true; }
+ $('micHelpT').textContent=t; c.hidden=false; }
+async function micOn(){ if(VOICE.mic||VOICE.busy) return; const app=!!window.Capacitor;
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ micHelp(app?'نسخة التطبيق دي قديمة ومش بتدعم المايك. نزّل آخر نسخة من «ألعاب جماعية» وجرّب تاني.':'المتصفح ده مش بيدعم المايك. افتح اللعبة من تطبيق «ألعاب جماعية» أو من Chrome.'); return; }
+ VOICE.busy=true; $('vMic').textContent='⏳';
+ try{ try{ VOICE.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false}); }
+  catch(e1){ if(e1&&(e1.name==='NotAllowedError'||e1.name==='SecurityError')) throw e1; VOICE.mic=await navigator.mediaDevices.getUserMedia({audio:true}); }
+  VOICE.sentTo=new Set(); if(!NET.room){ micOff(); return; } voiceSync(); pushPresence(); }
+ catch(e){ VOICE.mic=null; const n=e&&e.name||'';
+  micHelp(n==='NotAllowedError'||n==='SecurityError'?(app?'الموبايل رافض يدّي التطبيق المايك. افتح إعدادات الموبايل ← التطبيقات ← «ألعاب جماعية» ← الأذونات ← الميكروفون ← اسمح.':'المتصفح رافض المايك. دوس على القفل 🔒 جنب عنوان الصفحة واسمح بالميكروفون.')
+   :n==='NotFoundError'?'مش لاقيين مايك في الموبايل ده.':n==='NotReadableError'||n==='AbortError'?'المايك مشغول بتطبيق تاني (مكالمة أو تسجيل). اقفله وجرّب تاني.':'مقدرناش نفتح المايك ('+n+'). جرّب تاني.'); }
+ finally{ VOICE.busy=false; $('vMic').textContent='🎤'; voiceUI(); } }
+function voiceLeave(){ micOff(); if(VOICE.off){ VOICE.off(); VOICE.off=null; } VOICE.els.forEach(a=>{ a.srcObject=null; a.remove(); }); VOICE.els.clear(); voiceUI(); }
+const micToggle=()=>{ initAudio(); if(VOICE.mic) micOff(); else micOn(); }, spkToggle=()=>{ VOICE.spk=!VOICE.spk; voiceSync(); };
+$('vMic').onclick=micToggle; $('rMic').onclick=micToggle; $('vSpk').onclick=spkToggle; $('rSpk').onclick=spkToggle;
+addEventListener('pointerdown',()=>{ VOICE.els.forEach(a=>{ if(!a.muted&&a.paused) a.play().catch(()=>{}); }); },{capture:true});
+
 (async()=>{ show('lobby'); requestAnimationFrame(tick); const L=await getLobby(); if(!L){ NET.off=true; renderLobby(); return; } NET.lobby=L; L.onPeers(()=>renderLobby(),()=>{}); announce(); renderLobby();
  const inv=new URLSearchParams(location.search).get('room'); if(inv&&/^ludo-[a-z0-9]{4,10}$/.test(inv)) joinRoom(inv,false); })();
 </script>

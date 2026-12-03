@@ -35,6 +35,7 @@ async function relayClient(self) {
       const room = rest.slice(0, i), id = rest.slice(i + 1);
       if (id === self) return;
       const h = handlers.get(room); if (!h) return;
+      if (h.raw) { h.msg(id, buf); return; }
       let d = null; const txt = buf && buf.length ? (typeof buf === 'string' ? buf : new TextDecoder().decode(buf)) : '';
       if (txt) { try { d = JSON.parse(txt); } catch (e) { return; } }
       h.msg(id, d);
@@ -46,10 +47,34 @@ async function relayClient(self) {
   cli = open();
   return {
     add(room, h) { handlers.set(room, h); if (cli && cli.connected) cli.subscribe(TOPIC + room + '/+'); },
-    remove(room) { handlers.delete(room); if (cli && cli.connected) { cli.publish(TOPIC + room + '/' + self, '', { retain: true }); cli.unsubscribe(TOPIC + room + '/+'); } },
+    remove(room) { const h = handlers.get(room); handlers.delete(room); if (cli && cli.connected) { if (!h || !h.raw) cli.publish(TOPIC + room + '/' + self, '', { retain: true }); cli.unsubscribe(TOPIC + room + '/+'); } },
+    raw(room, bytes) { if (cli && cli.connected) { try { cli.publish(TOPIC + room + '/' + self, bytes, { retain: false }); return true; } catch (e) {} } return false; },
     pub(room, obj) { if (cli && cli.connected) { try { cli.publish(TOPIC + room + '/' + self, JSON.stringify(obj), { retain: true }); return true; } catch (e) {} } return false; },
     ready: () => !!(cli && cli.connected),
   };
+}
+
+const VRATE = 8000;
+let ACTX = null;
+function audioCtx() {
+  if (typeof window === 'undefined') return null;
+  if (!ACTX) {
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+    ACTX = new C();
+    const wake = () => { if (ACTX.state === 'suspended') ACTX.resume().catch(() => {}); };
+    window.addEventListener('pointerdown', wake, { capture: true }); window.addEventListener('keydown', wake, { capture: true });
+  }
+  if (ACTX.state === 'suspended') ACTX.resume().catch(() => {});
+  return ACTX;
+}
+function ulawEnc(x) {
+  let s = Math.max(-1, Math.min(1, x)) * 32635 | 0; const sign = s < 0 ? 0x80 : 0; if (s < 0) s = -s; s += 0x84;
+  let exp = 7; for (let m = 0x4000; (s & m) === 0 && exp > 0; exp--, m >>= 1);
+  return ~(sign | (exp << 4) | ((s >> (exp + 3)) & 0x0f)) & 0xff;
+}
+function ulawDec(u) {
+  u = ~u & 0xff; const exp = (u >> 4) & 7; let s = ((((u & 0x0f) << 3) + 0x84) << exp) - 0x84;
+  return (u & 0x80 ? -s : s) / 32768;
 }
 
 async function p2pLobby() {
@@ -87,6 +112,7 @@ async function p2pLobby() {
         notify();
       };
       r.onPeerLeave = (id) => {
+        directStream.delete(id); vOut.delete(id);
         const o = others.get(id);
         if (o) { o.direct = false; if (!relay || !relay.ready() || Date.now() - o.seen > STALE) others.delete(id); }
         notify(); streamSubs.forEach((fn) => { try { fn(null, id); } catch (e) {} });
@@ -121,9 +147,56 @@ async function p2pLobby() {
     }, 25000);
     const bye = () => { try { relay && relay.remove(name); } catch (e) {} };
     if (typeof window !== 'undefined') window.addEventListener('pagehide', bye);
-    // voice: audio streams sent only to the peers we pick (direct links only)
+    // voice: audio streams sent only to the peers we pick. A direct link is used when it
+    // works; otherwise the voice goes through the relay as small 8 kHz chunks.
     const streamSubs = new Set();
-    if (r) r.onPeerStream = (stream, id) => { streamSubs.forEach((fn) => { try { fn(stream, id); } catch (e) {} }); };
+    const directStream = new Set();
+    const emitStream = (stream, id) => streamSubs.forEach((fn) => { try { fn(stream, id); } catch (e) {} });
+    if (r) r.onPeerStream = (stream, id) => { directStream.add(id); const v = vOut.get(id); if (v) { vOut.delete(id); } emitStream(stream, id); };
+    const RA = name + '~a';
+    const senders = new Map(); // MediaStream -> {src, proc, targets, buf, n}
+    const vOut = new Map(); // peer -> {dest, next}
+    const relayVoice = (id, buf) => {
+      if (directStream.has(id) || !buf || buf.length < 4) return;
+      const b = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+      const z = b.indexOf(0); if (z < 0) return;
+      const to = new TextDecoder().decode(b.subarray(0, z)).split(',');
+      if (!to.includes(self)) return;
+      const c = audioCtx(); if (!c) return;
+      let v = vOut.get(id);
+      if (!v) { v = { dest: c.createMediaStreamDestination(), next: 0 }; vOut.set(id, v); emitStream(v.dest.stream, id); }
+      const pcm = b.subarray(z + 1); const ab = c.createBuffer(1, pcm.length, VRATE); const ch = ab.getChannelData(0);
+      for (let i = 0; i < pcm.length; i++) ch[i] = ulawDec(pcm[i]);
+      const src = c.createBufferSource(); src.buffer = ab; src.connect(v.dest);
+      const now = c.currentTime; if (v.next < now + 0.05 || v.next > now + 1.2) v.next = now + 0.25;
+      src.start(v.next); v.next += ab.duration;
+    };
+    if (relay) relay.add(RA, { raw: true, msg: relayVoice, resend() {} });
+    const sendStart = (stream) => {
+      const c = audioCtx(); if (!c) return null;
+      const src = c.createMediaStreamSource(stream); const proc = c.createScriptProcessor(2048, 1, 1);
+      const S = { src, proc, targets: new Set(), out: new Uint8Array(VRATE * 0.2), n: 0, pos: 0, loud: 0 };
+      proc.onaudioprocess = (e) => {
+        const inp = e.inputBuffer.getChannelData(0); const step = c.sampleRate / VRATE;
+        while (S.pos < inp.length) {
+          const a = Math.floor(S.pos), bnd = Math.min(inp.length, Math.floor(S.pos + step)); let sum = 0, k = 0;
+          for (let i = a; i < Math.max(a + 1, bnd); i++) { sum += inp[i]; k++; }
+          const x = sum / k; if (Math.abs(x) > S.loud) S.loud = Math.abs(x);
+          S.out[S.n++] = ulawEnc(x); S.pos += step;
+          if (S.n === S.out.length) {
+            const to = [...S.targets].filter((id) => { const o = others.get(id); return !o || !o.direct; });
+            if (to.length && S.loud > 0.004 && relay) {
+              const head = new TextEncoder().encode(to.join(',')); const pk = new Uint8Array(head.length + 1 + S.n);
+              pk.set(head); pk[head.length] = 0; pk.set(S.out, head.length + 1); relay.raw(RA, pk);
+            }
+            S.n = 0; S.loud = 0;
+          }
+        }
+        S.pos -= inp.length;
+      };
+      src.connect(proc); proc.connect(c.destination);
+      return S;
+    };
     const settle = (x) => { try { (Array.isArray(x) ? Promise.allSettled(x) : Promise.resolve(x)).catch(() => {}); } catch (e) {} };
     function peers() {
       if (!snap) {
@@ -147,10 +220,19 @@ async function p2pLobby() {
       leave: async () => {
         subs.clear(); streamSubs.clear(); clearInterval(beat); if (pubTimer) clearTimeout(pubTimer);
         bye(); if (typeof window !== 'undefined') window.removeEventListener('pagehide', bye);
+        try { relay && relay.remove(RA); } catch (e) {}
+        senders.forEach((S) => { try { S.src.disconnect(); S.proc.disconnect(); } catch (e) {} }); senders.clear(); vOut.clear();
         if (r) { try { await r.leave(); } catch (e) {} }
       },
-      streamTo: (stream, ids) => { if (r) try { settle(r.addStream(stream, { target: ids })); } catch (e) {} },
-      unstreamTo: (stream, ids) => { if (r) try { settle(r.removeStream(stream, { target: ids })); } catch (e) {} },
+      streamTo: (stream, ids) => {
+        if (r) try { settle(r.addStream(stream, { target: ids })); } catch (e) {}
+        if (relay) { let S = senders.get(stream); if (!S) { S = sendStart(stream); if (S) senders.set(stream, S); } if (S) ids.forEach((id) => S.targets.add(id)); }
+      },
+      unstreamTo: (stream, ids) => {
+        if (r) try { settle(r.removeStream(stream, { target: ids })); } catch (e) {}
+        const S = senders.get(stream);
+        if (S) { ids.forEach((id) => S.targets.delete(id)); if (!S.targets.size) { try { S.src.disconnect(); S.proc.disconnect(); } catch (e) {} senders.delete(stream); } }
+      },
       onStream: (fn) => { streamSubs.add(fn); return () => streamSubs.delete(fn); },
     };
   };
