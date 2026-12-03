@@ -186,7 +186,7 @@ function mySeat(){ if(!G) return -1; if(MODE==='two') return G.turn; const id=my
 const iRun=()=>MODE!=='net'||NET.host;
 const canRoll=()=>G&&!G.over&&!busy&&Date.now()>(NET.waitTill||0)&&G.turn===mySeat()&&!G.players[G.turn].bot;
 function msg(t,d=1.2){ const m=$('msg'); m.textContent=t; m.hidden=false; clearTimeout(msg.t); msg.t=setTimeout(()=>m.hidden=true,d*1000); }
-function show(id){ for(const k of ['lobby','roomOv','game','endOv']) $(k).hidden=k!==id; OP.show(id==='lobby'||id==='roomOv'); announce(); }
+function show(id){ for(const k of ['lobby','roomOv','game','endOv']) $(k).hidden=k!==id; try{ voiceSync(); }catch(e){} OP.show(id==='lobby'||id==='roomOv'); announce(); }
 function startLocal(players){ G=newGame(players); seenSeq=-1; turnStart=Date.now(); show('game'); layout(); hud(); }
 $('vsCpu').onclick=()=>{ initAudio(); MODE='cpu'; startLocal([{peer:'me',name:PROFILE.n},{bot:1,name:'الكمبيوتر'}]); };
 $('two').onclick=()=>{ initAudio(); MODE='two'; startLocal([{peer:'me',name:'اللاعب ١'},{peer:'me',name:'اللاعب ٢'}]); };
@@ -258,11 +258,13 @@ function netTick(){ NET.lobT-=0.016; if(NET.lobT<=0){ NET.lobT=1.5; announce(); 
 
 // ================= voice: the two players hear each other; either can close the mic or the sound at any time =================
 const VOICE={mic:null,sentTo:new Set(),spk:true,els:new Map(),off:null,busy:false};
-function voiceUI(){ const on=!!(MODE==='net'&&NET.room&&NET.room.streamTo);
- for(const id of ['vMic','vSpk','rMic','rSpk']) $(id).hidden=!on; if(!on) return;
+// voice is only between the players seated in the running match (not the waiting room, not watchers)
+function voicePeers(){ if(MODE!=='net'||!G) return null; const L=(G.players||G.seats||[]).filter(p=>p&&!p.bot&&p.peer); const me=myId(); if(!L.some(p=>p.peer===me)) return null; return new Set(L.filter(p=>p.peer!==me).map(p=>p.peer)); }
+function voiceUI(){ const on=!!(NET.room&&NET.room.streamTo&&voicePeers()); $('rMic').hidden=$('rSpk').hidden=true;
+ for(const id of ['vMic','vSpk']) $(id).hidden=!on; if(!on) return;
  $('vMic').classList.toggle('on',!!VOICE.mic); $('vMic').classList.toggle('mute',!VOICE.mic); $('vSpk').classList.toggle('mute',!VOICE.spk);
  $('rMic').textContent=VOICE.mic?'🎤 اقفل المايك':'🎤 افتح المايك'; $('rSpk').textContent=VOICE.spk?'🔊 صوت صاحبك شغال':'🔇 صوت صاحبك مقفول'; }
-function voiceSync(){ const R=NET.room; if(!R||!R.streamTo){ voiceUI(); return; } const mates=new Set(roomPeers().filter(p=>!p.sameTab).map(p=>p.peer));
+function voiceSync(){ const R=NET.room; if(!R||!R.streamTo){ voiceUI(); return; } const vp=voicePeers(); if(!vp&&VOICE.mic) micOff(); const here=new Set(roomPeers().map(p=>p.peer)); const mates=new Set([...(vp||[])].filter(id=>here.has(id)));
  if(VOICE.mic){ const add=[...mates].filter(id=>!VOICE.sentTo.has(id)), rem=[...VOICE.sentTo].filter(id=>!mates.has(id)); if(add.length) R.streamTo(VOICE.mic,add); if(rem.length) R.unstreamTo(VOICE.mic,rem); VOICE.sentTo=new Set(mates); }
  VOICE.els.forEach((a,id)=>{ a.muted=!VOICE.spk||!mates.has(id); if(!a.muted&&a.paused) a.play().catch(()=>{}); }); voiceUI(); }
 function voiceJoin(r){ if(!r.onStream){ voiceUI(); return; } VOICE.off=r.onStream((stream,id)=>{ let a=VOICE.els.get(id);
