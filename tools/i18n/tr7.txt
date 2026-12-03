@@ -376,3 +376,6 @@
 الموقع|Site|Ubicación
 القطاع|Sector|Sector
 طريقة صرف الراتب|Salary payment method|Método de pago del salario
+الشيت كما هو|Sheet as is|Hoja tal cual
+ملخص السركي|Payslip summary|Resumen de nómina
+تصدير الشيت Excel|Export sheet to Excel|Exportar hoja a Excel
