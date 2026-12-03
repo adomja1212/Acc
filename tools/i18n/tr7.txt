@@ -391,3 +391,5 @@
 موحّد بالكود|Unified by code|Unificado por código
 موظف جديد|New employee|Empleado nuevo
 كود مكرر|Duplicate code|Código duplicado
+نوع المرتبات|Payroll type|Tipo de nómina
+سطور السركي (كل الأنواع)|Payroll lines (all types)|Líneas de nómina (todos los tipos)
