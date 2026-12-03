@@ -338,3 +338,10 @@
 الاستقطاعات أكبر من إجمالي الراتب|Deductions exceed the gross salary|Las deducciones superan el sueldo bruto
 مبلغ السلفة يجب أن يكون أكبر من صفر|The loan amount must be greater than zero|El importe del préstamo debe ser mayor que cero
 عدد الأقساط 1 على الأقل|At least 1 installment|Al menos 1 cuota
+إنشاء سركي الشهر من قاعدة البيانات|Generate the month's sheet from the database|Generar la planilla del mes desde la base de datos
+استيراد شيت الشهر (Excel)|Import the month's sheet (Excel)|Importar la planilla del mes (Excel)
+سطر جديد|New line|Nueva línea
+صرف الكل|Pay all|Pagar todo
+سلفة شهرية|Monthly advance|Anticipo mensual
+الصافي|Net|Neto
+لا يوجد سركي لهذا الشهر — أنشئه من قاعدة البيانات أو استورد شيت الشهر|No sheet for this month — generate it from the database or import the month's sheet|No hay planilla este mes — génerela desde la base de datos o importe la planilla
