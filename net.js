@@ -5,34 +5,125 @@
 
 const APP_ID = (typeof window !== 'undefined' && window.NET_APP_ID) || 'tuktuk-rally-eg-v1'; // Street War's own app uses its own lobby
 
+// Relay brokers (MQTT over secure WebSocket). WebRTC alone fails on many mobile
+// networks (carrier NAT), so every presence also goes through a relay; direct links
+// are still used when they work (faster, and needed for voice).
+const RELAYS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+const MQTT_URL = (typeof window !== 'undefined' && window.NET_MQTT_URL) || 'https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.esm.js';
+const TOPIC = 'ag-games-eg7/' + APP_ID.replace(/[^\w-]/g, '_') + '/';
+
+async function relayClient(self) {
+  let M;
+  try { M = await import(MQTT_URL); } catch (e) { return null; }
+  const connect = (M && M.connect) || (M && M.default && M.default.connect);
+  if (!connect) return null;
+  const servers = (typeof window !== 'undefined' && window.NET_RELAYS) || RELAYS;
+  const handlers = new Map(); // room -> fn(peerId, payload|null)
+  let cli = null, idx = 0;
+  const open = () => {
+    const url = servers[idx % servers.length];
+    const c = connect(url, { clientId: 'ag' + self.slice(0, 18) + Math.random().toString(36).slice(2, 6), clean: true, keepalive: 30, reconnectPeriod: 3000, connectTimeout: 8000, protocolVersion: 4,
+      will: { topic: TOPIC + 'lobby/' + self, payload: '', retain: true, qos: 0 } });
+    let ok = false;
+    c.on('connect', () => {
+      ok = true;
+      handlers.forEach((_, room) => c.subscribe(TOPIC + room + '/+'));
+      handlers.forEach((h) => { try { h.resend(); } catch (e) {} });
+    });
+    c.on('message', (topic, buf) => {
+      const rest = topic.slice(TOPIC.length); const i = rest.lastIndexOf('/');
+      const room = rest.slice(0, i), id = rest.slice(i + 1);
+      if (id === self) return;
+      const h = handlers.get(room); if (!h) return;
+      let d = null; const txt = buf && buf.length ? (typeof buf === 'string' ? buf : new TextDecoder().decode(buf)) : '';
+      if (txt) { try { d = JSON.parse(txt); } catch (e) { return; } }
+      h.msg(id, d);
+    });
+    // a broker that never connects: move on to the next one
+    setTimeout(() => { if (!ok && cli === c) { try { c.end(true); } catch (e) {} idx++; cli = open(); } }, 10000);
+    return c;
+  };
+  cli = open();
+  return {
+    add(room, h) { handlers.set(room, h); if (cli && cli.connected) cli.subscribe(TOPIC + room + '/+'); },
+    remove(room) { handlers.delete(room); if (cli && cli.connected) { cli.publish(TOPIC + room + '/' + self, '', { retain: true }); cli.unsubscribe(TOPIC + room + '/+'); } },
+    pub(room, obj) { if (cli && cli.connected) { try { cli.publish(TOPIC + room + '/' + self, JSON.stringify(obj), { retain: true }); return true; } catch (e) {} } return false; },
+    ready: () => !!(cli && cli.connected),
+  };
+}
+
 async function p2pLobby() {
-  let T;
-  try { T = await import('https://cdn.jsdelivr.net/npm/trystero@0.26.0/+esm'); } catch (e) { return null; }
-  if (!T || !T.joinRoom) return null;
+  let T = null;
+  try { T = await import('https://cdn.jsdelivr.net/npm/trystero@0.26.0/+esm'); } catch (e) { T = null; }
+  if (T && !T.joinRoom) T = null;
+  const self = (T && T.selfId) || (Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)).slice(0, 20);
+  const relay = await relayClient(self).catch(() => null);
+  if (!T && !relay) return null;
+  const STALE = 70000; // relay entries not refreshed for this long are gone
   const mk = (name) => {
-    const r = T.joinRoom({ appId: APP_ID }, name);
-    const self = T.selfId;
-    let mine = {};
-    const others = new Map();
+    const r = T ? T.joinRoom({ appId: APP_ID }, name) : null;
+    let mine = {}, seq = 0;
+    const others = new Map(); // id -> {presence, updatedAt, s, direct, seen}
     const subs = new Set();
     let snap = null;
-    const act = r.makeAction('pres');
+    const act = r ? r.makeAction('pres') : null;
     const notify = () => { snap = null; subs.forEach((fn) => { try { fn({ peers: peers() }); } catch (e) {} }); };
-    act.onMessage = (d, c) => {
-      if (d && typeof d === 'object' && !Array.isArray(d) && c && c.peerId) {
-        others.set(c.peerId, { presence: Object.freeze({ ...d }), updatedAt: Date.now() });
-        notify();
-      }
-    };
-    r.onPeerJoin = (id) => {
-      if (!others.has(id)) others.set(id, { presence: Object.freeze({}), updatedAt: Date.now() });
-      act.send(mine, { target: id }).catch(() => {});
+    const got = (id, d, s, direct) => {
+      const o = others.get(id);
+      if (o && typeof s === 'number' && typeof o.s === 'number' && s < o.s) { if (direct) o.direct = true; o.seen = Date.now(); return; }
+      others.set(id, { presence: Object.freeze({ ...d }), updatedAt: Date.now(), s, direct: direct || (o && o.direct), seen: Date.now() });
       notify();
     };
-    r.onPeerLeave = (id) => { others.delete(id); notify(); streamSubs.forEach((fn) => { try { fn(null, id); } catch (e) {} }); };
-    // voice: audio streams sent only to the peers we pick (Street War team chat)
+    if (act) {
+      act.onMessage = (d, c) => {
+        if (d && typeof d === 'object' && !Array.isArray(d) && c && c.peerId) {
+          const s = d.__s; const p = { ...d }; delete p.__s; got(c.peerId, p, s, true);
+        }
+      };
+      r.onPeerJoin = (id) => {
+        const o = others.get(id);
+        if (!o) others.set(id, { presence: Object.freeze({}), updatedAt: Date.now(), direct: true, seen: Date.now() }); else o.direct = true;
+        act.send({ ...mine, __s: seq }, { target: id }).catch(() => {});
+        notify();
+      };
+      r.onPeerLeave = (id) => {
+        const o = others.get(id);
+        if (o) { o.direct = false; if (!relay || !relay.ready() || Date.now() - o.seen > STALE) others.delete(id); }
+        notify(); streamSubs.forEach((fn) => { try { fn(null, id); } catch (e) {} });
+      };
+    }
+    // relay: retained message per player per room; an empty one means they left
+    let lastPub = 0, pubTimer = null;
+    const pubNow = () => { pubTimer = null; lastPub = Date.now(); if (relay) relay.pub(name, { s: seq, t: Date.now(), p: mine }); };
+    const needRelay = () => { for (const o of others.values()) if (!o.direct) return true; return !others.size; };
+    const schedule = () => {
+      if (!relay) return;
+      const gap = needRelay() ? 150 : 2500;
+      const wait = Math.max(0, lastPub + gap - Date.now());
+      if (!wait) { if (pubTimer) { clearTimeout(pubTimer); } pubNow(); } else if (!pubTimer) pubTimer = setTimeout(pubNow, wait);
+    };
+    if (relay) relay.add(name, {
+      msg(id, d) {
+        if (!d || typeof d !== 'object' || !d.p || typeof d.p !== 'object') {
+          const o = others.get(id); if (o && !o.direct) { others.delete(id); notify(); }
+          return;
+        }
+        if (d.t && Date.now() - d.t > STALE * 3) return; // old leftover (clock skew tolerated)
+        got(id, d.p, d.s, false);
+      },
+      resend: () => pubNow(),
+    });
+    const beat = setInterval(() => {
+      if (relay) pubNow();
+      const now = Date.now(); let ch = false;
+      others.forEach((o, id) => { if (!o.direct && now - o.seen > STALE) { others.delete(id); ch = true; } });
+      if (ch) notify();
+    }, 25000);
+    const bye = () => { try { relay && relay.remove(name); } catch (e) {} };
+    if (typeof window !== 'undefined') window.addEventListener('pagehide', bye);
+    // voice: audio streams sent only to the peers we pick (direct links only)
     const streamSubs = new Set();
-    r.onPeerStream = (stream, id) => { streamSubs.forEach((fn) => { try { fn(stream, id); } catch (e) {} }); };
+    if (r) r.onPeerStream = (stream, id) => { streamSubs.forEach((fn) => { try { fn(stream, id); } catch (e) {} }); };
     const settle = (x) => { try { (Array.isArray(x) ? Promise.allSettled(x) : Promise.resolve(x)).catch(() => {}); } catch (e) {} };
     function peers() {
       if (!snap) {
@@ -48,13 +139,18 @@ async function p2pLobby() {
       presence: async (p) => {
         mine = { ...mine };
         for (const k in p) { if (p[k] === null) delete mine[k]; else mine[k] = p[k]; }
-        snap = null;
-        try { await act.send(mine); } catch (e) {}
+        snap = null; seq++;
+        schedule();
+        if (act) { try { await act.send({ ...mine, __s: seq }); } catch (e) {} }
       },
       onPeers: (fn) => { subs.add(fn); setTimeout(() => fn({ peers: peers() }), 0); return () => subs.delete(fn); },
-      leave: async () => { subs.clear(); streamSubs.clear(); try { await r.leave(); } catch (e) {} },
-      streamTo: (stream, ids) => { try { settle(r.addStream(stream, { target: ids })); } catch (e) {} },
-      unstreamTo: (stream, ids) => { try { settle(r.removeStream(stream, { target: ids })); } catch (e) {} },
+      leave: async () => {
+        subs.clear(); streamSubs.clear(); clearInterval(beat); if (pubTimer) clearTimeout(pubTimer);
+        bye(); if (typeof window !== 'undefined') window.removeEventListener('pagehide', bye);
+        if (r) { try { await r.leave(); } catch (e) {} }
+      },
+      streamTo: (stream, ids) => { if (r) try { settle(r.addStream(stream, { target: ids })); } catch (e) {} },
+      unstreamTo: (stream, ids) => { if (r) try { settle(r.removeStream(stream, { target: ids })); } catch (e) {} },
       onStream: (fn) => { streamSubs.add(fn); return () => streamSubs.delete(fn); },
     };
   };
