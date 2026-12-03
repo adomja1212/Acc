@@ -345,3 +345,23 @@
 سلفة شهرية|Monthly advance|Anticipo mensual
 الصافي|Net|Neto
 لا يوجد سركي لهذا الشهر — أنشئه من قاعدة البيانات أو استورد شيت الشهر|No sheet for this month — generate it from the database or import the month's sheet|No hay planilla este mes — génerela desde la base de datos o importe la planilla
+إضافة شهر (شيت Excel)|Add month (Excel sheet)|Agregar mes (hoja Excel)
+استيراد بالنموذج|Import with template|Importar con plantilla
+مفردات الراتب الشهري|Monthly pay slip|Recibo de nómina mensual
+نسخة الموظف|Employee copy|Copia del empleado
+توقيع الموظف — استلمت السركي|Employee signature — slip received|Firma del empleado — recibo recibido
+الاستحقاقات|Earnings|Devengos
+الاستقطاعات|Deductions|Deducciones
+إجمالي الاستحقاقات|Total earnings|Total devengos
+إجمالي الاستقطاعات|Total deductions|Total deducciones
+رقم المستند|Document no.|N.º de documento
+نوع الحركة|Movement type|Tipo de movimiento
+منصرف|Paid out|Pagado
+وارد|Received|Recibido
+رصيد افتتاحي|Opening balance|Saldo inicial
+حركة سلفة طويلة|Long loan movement|Movimiento de préstamo largo
+سداد|Repayment|Reembolso
+منصرف (سلف)|Paid out (loans)|Pagado (préstamos)
+وارد (سداد)|Received (repayment)|Recibido (reembolso)
+أقساط مخصومة من السركي|Installments deducted from payroll|Cuotas descontadas de la nómina
+الرصيد|Balance|Saldo
