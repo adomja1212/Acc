@@ -18,6 +18,9 @@ for (const d of ['objects', 'geometries', 'postprocessing', 'shaders', 'utils', 
 fs.mkdirSync(path.join(out, 'lib/three/examples/jsm/loaders'), { recursive: true });
 for (const f of ['GLTFLoader.js', 'RGBELoader.js']) fs.copyFileSync(nm('three/examples/jsm/loaders/' + f), path.join(out, 'lib/three/examples/jsm/loaders', f));
 
+// the relay client used when direct links between phones fail
+fs.copyFileSync(nm('mqtt/dist/mqtt.esm.js'), path.join(out, 'lib/mqtt.esm.js'));
+
 await build({
   entryPoints: [nm('trystero/dist/index.mjs')],
   bundle: true, format: 'esm', platform: 'browser', minify: true,
@@ -35,7 +38,7 @@ else { fs.cpSync(path.join(root, 'assets/icons'), path.join(out, 'assets/icons')
 const fontDir = path.join(out, 'fonts');
 fs.mkdirSync(path.join(fontDir, 'files'), { recursive: true });
 let css = '';
-for (const [pkg, weights] of [['@fontsource/lalezar', ['400']], ['@fontsource/cairo', ['400', '600', '800']]]) {
+for (const [pkg, weights] of [['@fontsource/lalezar', ['400']], ['@fontsource/cairo', ['400', '600', '800']], ['@fontsource/alexandria', ['400', '600', '800', '900']]]) {
   for (const w of weights) css += fs.readFileSync(nm(`${pkg}/${w}.css`), 'utf8') + '\n';
   for (const f of fs.readdirSync(nm(`${pkg}/files`))) {
     if (f.endsWith('.woff2')) fs.copyFileSync(nm(`${pkg}/files/${f}`), path.join(fontDir, 'files', f));
@@ -48,6 +51,8 @@ fs.writeFileSync(path.join(fontDir, 'fonts.css'), css);
 const SWAPS = [
   ['<link rel="preconnect" href="https://fonts.googleapis.com">\n', ''],
   ['https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@400;600;800&display=swap', 'fonts/fonts.css'],
+  ['https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800;900&display=swap', 'fonts/fonts.css'],
+  ['https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.esm.js', './lib/mqtt.esm.js'],
   ['https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js', './lib/three/build/three.module.js'],
   ['https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/', './lib/three/examples/jsm/'],
   ['https://cdn.jsdelivr.net/npm/trystero@0.26.0/+esm', './lib/trystero.js'],
