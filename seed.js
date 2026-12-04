@@ -9,101 +9,10 @@ window.ACC_SEED = {
    "balance": 0
   },
   {
-   "id": "acc2",
-   "code": "2",
-   "name": "الخصوم وحقوق الملكية",
-   "parent": null,
-   "balance": 0
-  },
-  {
-   "id": "acc3",
-   "code": "3",
-   "name": "المصروفات",
-   "parent": null,
-   "balance": 0
-  },
-  {
-   "id": "acc4",
-   "code": "4",
-   "name": "الإيرادات",
-   "parent": null,
-   "balance": 0
-  },
-  {
    "id": "acc11",
    "code": "11",
    "name": "الأصول الثابتة",
    "parent": "1",
-   "balance": 0
-  },
-  {
-   "id": "acc12",
-   "code": "12",
-   "name": "الأصول المتداولة",
-   "parent": "1",
-   "balance": 0
-  },
-  {
-   "id": "acc21",
-   "code": "21",
-   "name": "حقوق الملكية",
-   "parent": "2",
-   "balance": 0
-  },
-  {
-   "id": "acc22",
-   "code": "22",
-   "name": "الخصوم طويلة الأجل",
-   "parent": "2",
-   "balance": 0
-  },
-  {
-   "id": "acc23",
-   "code": "23",
-   "name": "الخصوم المتداولة",
-   "parent": "2",
-   "balance": 0
-  },
-  {
-   "id": "acc31",
-   "code": "31",
-   "name": "تكلفة المبيعات",
-   "parent": "3",
-   "balance": 0
-  },
-  {
-   "id": "acc32",
-   "code": "32",
-   "name": "مصروفات التشغيل",
-   "parent": "3",
-   "balance": 0
-  },
-  {
-   "id": "acc33",
-   "code": "33",
-   "name": "المصروفات التسويقية",
-   "parent": "3",
-   "balance": 0
-  },
-  {
-   "id": "acc34",
-   "code": "34",
-   "name": "المصروفات الإدارية والعمومية",
-   "parent": "3",
-   "balance": 0
-  },
-  {
-   "id": "acc41",
-   "code": "41",
-   "name": "إيرادات النشاط",
-   "parent": "4",
-   "balance": 0
-  },
-  {
-   "id": "acc42",
-   "code": "42",
-   "name": "إيرادات أخرى",
-   "parent": "4",
    "balance": 0
   },
   {
@@ -149,312 +58,17 @@ window.ACC_SEED = {
    "balance": 48000
   },
   {
+   "id": "acc12",
+   "code": "12",
+   "name": "الأصول المتداولة",
+   "parent": "1",
+   "balance": 0
+  },
+  {
    "id": "acc121",
    "code": "121",
-   "name": "النقدية بالخزائن",
+   "name": "النقديه",
    "parent": "12",
-   "balance": 0
-  },
-  {
-   "id": "acc122",
-   "code": "122",
-   "name": "البنوك",
-   "parent": "12",
-   "balance": 0
-  },
-  {
-   "id": "acc123",
-   "code": "123",
-   "name": "العملاء",
-   "parent": "12",
-   "balance": 0
-  },
-  {
-   "id": "acc124",
-   "code": "124",
-   "name": "مخزون المواد الخام",
-   "parent": "12",
-   "balance": 0
-  },
-  {
-   "id": "acc125",
-   "code": "125",
-   "name": "أوراق القبض",
-   "parent": "12",
-   "balance": 75000
-  },
-  {
-   "id": "acc126",
-   "code": "126",
-   "name": "مخزون الإنتاج التام",
-   "parent": "12",
-   "balance": 162000
-  },
-  {
-   "id": "acc127",
-   "code": "127",
-   "name": "مصروفات مدفوعة مقدماً",
-   "parent": "12",
-   "balance": 12000
-  },
-  {
-   "id": "acc128",
-   "code": "128",
-   "name": "أرصدة مدينة أخرى",
-   "parent": "12",
-   "balance": 0
-  },
-  {
-   "id": "acc129",
-   "code": "129",
-   "name": "شيكات تحت التحصيل (أوراق قبض)",
-   "parent": "12",
-   "balance": 0
-  },
-  {
-   "id": "acc211",
-   "code": "211",
-   "name": "رأس المال",
-   "parent": "21",
-   "balance": 1800000
-  },
-  {
-   "id": "acc212",
-   "code": "212",
-   "name": "الاحتياطيات",
-   "parent": "21",
-   "balance": 180000
-  },
-  {
-   "id": "acc213",
-   "code": "213",
-   "name": "الأرباح المرحلة",
-   "parent": "21",
-   "balance": 149500
-  },
-  {
-   "id": "acc214",
-   "code": "214",
-   "name": "مسحوبات الملاك",
-   "parent": "21",
-   "balance": 0,
-   "nature": "مدين"
-  },
-  {
-   "id": "acc215",
-   "code": "215",
-   "name": "أرصدة افتتاحية (حساب وسيط)",
-   "parent": "21",
-   "balance": 0
-  },
-  {
-   "id": "acc221",
-   "code": "221",
-   "name": "قروض طويلة الأجل",
-   "parent": "22",
-   "balance": 600000
-  },
-  {
-   "id": "acc231",
-   "code": "231",
-   "name": "الموردون",
-   "parent": "23",
-   "balance": 0
-  },
-  {
-   "id": "acc232",
-   "code": "232",
-   "name": "أوراق الدفع",
-   "parent": "23",
-   "balance": 60000
-  },
-  {
-   "id": "acc233",
-   "code": "233",
-   "name": "مصروفات مستحقة",
-   "parent": "23",
-   "balance": 28000
-  },
-  {
-   "id": "acc234",
-   "code": "234",
-   "name": "مصلحة الضرائب",
-   "parent": "23",
-   "balance": 42000
-  },
-  {
-   "id": "acc235",
-   "code": "235",
-   "name": "هيئة التأمينات الاجتماعية",
-   "parent": "23",
-   "balance": 19000
-  },
-  {
-   "id": "acc236",
-   "code": "236",
-   "name": "أرصدة دائنة أخرى",
-   "parent": "23",
-   "balance": 0
-  },
-  {
-   "id": "acc237",
-   "code": "237",
-   "name": "شيكات صادرة لم تُصرف (أوراق دفع)",
-   "parent": "23",
-   "balance": 0
-  },
-  {
-   "id": "acc238",
-   "code": "238",
-   "name": "ضرائب الخصم والإضافة",
-   "parent": "23",
-   "balance": 0
-  },
-  {
-   "id": "acc311",
-   "code": "311",
-   "name": "تكلفة البضاعة المباعة",
-   "parent": "31",
-   "balance": 1240000
-  },
-  {
-   "id": "acc321",
-   "code": "321",
-   "name": "مرتبات وأجور تشغيلية",
-   "parent": "32",
-   "balance": 0
-  },
-  {
-   "id": "acc322",
-   "code": "322",
-   "name": "إيجارات تشغيلية",
-   "parent": "32",
-   "balance": 0
-  },
-  {
-   "id": "acc323",
-   "code": "323",
-   "name": "مصروفات المخازن التشغيلية",
-   "parent": "32",
-   "balance": 0
-  },
-  {
-   "id": "acc324",
-   "code": "324",
-   "name": "مصروفات تشغيل أخرى",
-   "parent": "32",
-   "balance": 0
-  },
-  {
-   "id": "acc331",
-   "code": "331",
-   "name": "مرتبات وأجور تسويقية",
-   "parent": "33",
-   "balance": 0
-  },
-  {
-   "id": "acc332",
-   "code": "332",
-   "name": "إيجارات تسويقية",
-   "parent": "33",
-   "balance": 0
-  },
-  {
-   "id": "acc341",
-   "code": "341",
-   "name": "مرتبات وأجور إدارية",
-   "parent": "34",
-   "balance": 0
-  },
-  {
-   "id": "acc342",
-   "code": "342",
-   "name": "البدلات",
-   "parent": "34",
-   "balance": 0
-  },
-  {
-   "id": "acc343",
-   "code": "343",
-   "name": "إيجارات إدارية",
-   "parent": "34",
-   "balance": 0
-  },
-  {
-   "id": "acc344",
-   "code": "344",
-   "name": "مصروفات المخازن الإدارية",
-   "parent": "34",
-   "balance": 0
-  },
-  {
-   "id": "acc345",
-   "code": "345",
-   "name": "الوقود والصيانة",
-   "parent": "34",
-   "balance": 0
-  },
-  {
-   "id": "acc346",
-   "code": "346",
-   "name": "مصروفات عمومية متنوعة",
-   "parent": "34",
-   "balance": 0
-  },
-  {
-   "id": "acc411",
-   "code": "411",
-   "name": "مبيعات السوق المحلي",
-   "parent": "41",
-   "balance": 2980000
-  },
-  {
-   "id": "acc412",
-   "code": "412",
-   "name": "مبيعات الشتلات",
-   "parent": "41",
-   "balance": 0
-  },
-  {
-   "id": "acc413",
-   "code": "413",
-   "name": "مبيعات الخردة",
-   "parent": "41",
-   "balance": 0
-  },
-  {
-   "id": "acc414",
-   "code": "414",
-   "name": "مبيعات الثروة الحيوانية",
-   "parent": "41",
-   "balance": 0
-  },
-  {
-   "id": "acc421",
-   "code": "421",
-   "name": "إيرادات تأجير المعدات",
-   "parent": "42",
-   "balance": 85000
-  },
-  {
-   "id": "acc422",
-   "code": "422",
-   "name": "إيرادات متنوعة",
-   "parent": "42",
-   "balance": 12000
-  },
-  {
-   "id": "acc423",
-   "code": "423",
-   "name": "إيرادات أخرى (عملاء آخرون)",
-   "parent": "42",
-   "balance": 0
-  },
-  {
-   "id": "acc424",
-   "code": "424",
-   "name": "إيرادات مواد التعبئة",
-   "parent": "42",
    "balance": 0
   },
   {
@@ -500,6 +114,13 @@ window.ACC_SEED = {
    "balance": 10000
   },
   {
+   "id": "acc122",
+   "code": "122",
+   "name": "البنوك",
+   "parent": "12",
+   "balance": 0
+  },
+  {
    "id": "acc1221",
    "code": "1221",
    "name": "البنك الزراعي",
@@ -542,6 +163,13 @@ window.ACC_SEED = {
    "balance": 30000
   },
   {
+   "id": "acc123",
+   "code": "123",
+   "name": "العملاء",
+   "parent": "12",
+   "balance": 0
+  },
+  {
    "id": "acc1231",
    "code": "1231",
    "name": "عملاء السوق المحلي",
@@ -574,6 +202,13 @@ window.ACC_SEED = {
    "code": "1235",
    "name": "عملاء آخرون",
    "parent": "123",
+   "balance": 0
+  },
+  {
+   "id": "acc124",
+   "code": "124",
+   "name": "مخزون المواد الخام",
+   "parent": "12",
    "balance": 0
   },
   {
@@ -640,6 +275,41 @@ window.ACC_SEED = {
    "balance": 0
   },
   {
+   "id": "acc12410",
+   "code": "12410",
+   "name": "مخزون العهدة",
+   "parent": "124",
+   "balance": 0
+  },
+  {
+   "id": "acc125",
+   "code": "125",
+   "name": "أوراق القبض",
+   "parent": "12",
+   "balance": 75000
+  },
+  {
+   "id": "acc126",
+   "code": "126",
+   "name": "مخزون الإنتاج التام",
+   "parent": "12",
+   "balance": 162000
+  },
+  {
+   "id": "acc127",
+   "code": "127",
+   "name": "مصروفات مدفوعة مقدماً",
+   "parent": "12",
+   "balance": 12000
+  },
+  {
+   "id": "acc128",
+   "code": "128",
+   "name": "أرصدة مدينة أخرى",
+   "parent": "12",
+   "balance": 0
+  },
+  {
    "id": "acc1281",
    "code": "1281",
    "name": "سلف العاملين الشهرية",
@@ -696,6 +366,91 @@ window.ACC_SEED = {
    "balance": 0
   },
   {
+   "id": "acc1289",
+   "code": "1289",
+   "name": "قروض المديرين قصيرة الاجل",
+   "parent": "128",
+   "balance": 0
+  },
+  {
+   "id": "acc1290",
+   "code": "1290",
+   "name": "سلف شهريه مديرين",
+   "parent": "128",
+   "balance": 0
+  },
+  {
+   "id": "acc1291",
+   "code": "1291",
+   "name": "تامينات شقق",
+   "parent": "128",
+   "balance": 0
+  },
+  {
+   "id": "acc1292",
+   "code": "1292",
+   "name": "قروض العاملين طويلة الأجل",
+   "parent": "128",
+   "balance": 0
+  },
+  {
+   "id": "acc129",
+   "code": "129",
+   "name": "شيكات تحت التحصيل (أوراق قبض)",
+   "parent": "12",
+   "balance": 0
+  },
+  {
+   "id": "acc130",
+   "code": "130",
+   "name": "مصروفات الانتاج الحيواني",
+   "parent": "12",
+   "balance": 0
+  },
+  {
+   "id": "acc2",
+   "code": "2",
+   "name": "الخصوم وحقوق الملكية",
+   "parent": null,
+   "balance": 0
+  },
+  {
+   "id": "acc21",
+   "code": "21",
+   "name": "حقوق الملكية",
+   "parent": "2",
+   "balance": 0
+  },
+  {
+   "id": "acc211",
+   "code": "211",
+   "name": "رأس المال",
+   "parent": "21",
+   "balance": 1800000
+  },
+  {
+   "id": "acc212",
+   "code": "212",
+   "name": "الاحتياطيات",
+   "parent": "21",
+   "balance": 180000
+  },
+  {
+   "id": "acc213",
+   "code": "213",
+   "name": "الأرباح المرحلة",
+   "parent": "21",
+   "balance": 149500
+  },
+  {
+   "id": "acc214",
+   "code": "214",
+   "name": "مسحوبات الملاك",
+   "parent": "21",
+   "balance": 0,
+   "nature": "مدين"
+  },
+  {
    "id": "acc2141",
    "code": "2141",
    "name": "محسن السيد توفيق البلتاجي",
@@ -731,58 +486,93 @@ window.ACC_SEED = {
    "balance": 0
   },
   {
+   "id": "acc215",
+   "code": "215",
+   "name": "أرصدة افتتاحية (حساب وسيط)",
+   "parent": "21",
+   "balance": 0
+  },
+  {
+   "id": "acc22",
+   "code": "22",
+   "name": "الخصوم طويلة الأجل",
+   "parent": "2",
+   "balance": 0
+  },
+  {
+   "id": "acc221",
+   "code": "221",
+   "name": "قروض طويلة الأجل",
+   "parent": "22",
+   "balance": 600000
+  },
+  {
+   "id": "acc23",
+   "code": "23",
+   "name": "الخصوم المتداولة",
+   "parent": "2",
+   "balance": 0
+  },
+  {
+   "id": "acc231",
+   "code": "231",
+   "name": "الموردون",
+   "parent": "23",
+   "balance": 0
+  },
+  {
    "id": "acc2311",
    "code": "2311",
-   "name": "موردين المحاصيل",
+   "name": "مورد محاصيل",
    "parent": "231",
    "balance": 0
   },
   {
    "id": "acc2312",
    "code": "2312",
-   "name": "مورد بضاعة",
+   "name": "مورد بضاعه",
    "parent": "231",
    "balance": 80000
   },
   {
    "id": "acc2313",
    "code": "2313",
-   "name": "مورد عمالة مزارع",
+   "name": "مورد عماله",
    "parent": "231",
    "balance": 0
   },
   {
    "id": "acc2314",
    "code": "2314",
-   "name": "مورد عمالة محطة",
+   "name": "مورد معدات",
    "parent": "231",
    "balance": 0
   },
   {
    "id": "acc2315",
    "code": "2315",
-   "name": "مورد معدات مزارع",
+   "name": "مورد سيارات",
    "parent": "231",
    "balance": 0
   },
   {
    "id": "acc2316",
    "code": "2316",
-   "name": "مورد معدات محطة",
+   "name": "مورد شاحنات",
    "parent": "231",
    "balance": 0
   },
   {
    "id": "acc2317",
    "code": "2317",
-   "name": "مورد سيارات مزارع",
+   "name": "مورد خدمات",
    "parent": "231",
    "balance": 0
   },
   {
    "id": "acc2318",
    "code": "2318",
-   "name": "مورد سيارات محطة",
+   "name": "مقاول انشاءات",
    "parent": "231",
    "balance": 0
   },
@@ -792,6 +582,55 @@ window.ACC_SEED = {
    "name": "مورد نقدي",
    "parent": "231",
    "balance": 20000
+  },
+  {
+   "id": "acc232",
+   "code": "232",
+   "name": "أوراق الدفع",
+   "parent": "23",
+   "balance": 60000
+  },
+  {
+   "id": "acc233",
+   "code": "233",
+   "name": "مصروفات مستحقة",
+   "parent": "23",
+   "balance": 28000
+  },
+  {
+   "id": "acc234",
+   "code": "234",
+   "name": "مصلحة الضرائب",
+   "parent": "23",
+   "balance": 42000
+  },
+  {
+   "id": "acc2341",
+   "code": "2341",
+   "name": "ضريبه القيمه المضافه",
+   "parent": "234",
+   "balance": 0
+  },
+  {
+   "id": "acc2342",
+   "code": "2342",
+   "name": "ضريبه خصم واضافه",
+   "parent": "234",
+   "balance": 0
+  },
+  {
+   "id": "acc235",
+   "code": "235",
+   "name": "هيئة التأمينات الاجتماعية",
+   "parent": "23",
+   "balance": 19000
+  },
+  {
+   "id": "acc236",
+   "code": "236",
+   "name": "أرصدة دائنة أخرى",
+   "parent": "23",
+   "balance": 0
   },
   {
    "id": "acc2361",
@@ -815,23 +654,9 @@ window.ACC_SEED = {
    "balance": 0
   },
   {
-   "id": "acc2364",
-   "code": "2364",
-   "name": "مرتبات بنجلاديش المستحقة",
-   "parent": "236",
-   "balance": 0
-  },
-  {
    "id": "acc2365",
    "code": "2365",
    "name": "حراسة مستحقة",
-   "parent": "236",
-   "balance": 0
-  },
-  {
-   "id": "acc2366",
-   "code": "2366",
-   "name": "عقود واستشارات مستحقة",
    "parent": "236",
    "balance": 0
   },
@@ -845,7 +670,7 @@ window.ACC_SEED = {
   {
    "id": "acc2368",
    "code": "2368",
-   "name": "إيجار شقق مستحق",
+   "name": "إيجار شقق مستحقه",
    "parent": "236",
    "balance": 0
   },
@@ -857,10 +682,66 @@ window.ACC_SEED = {
    "balance": 0
   },
   {
-   "id": "acc12410",
-   "code": "12410",
-   "name": "مخزون العهدة",
-   "parent": "124",
+   "id": "acc2370",
+   "code": "2370",
+   "name": "عقود واستشارات مستحقه",
+   "parent": "236",
+   "balance": 0
+  },
+  {
+   "id": "acc2371",
+   "code": "2371",
+   "name": "مرتبات بنجلاديش مستحقه",
+   "parent": "236",
+   "balance": 0
+  },
+  {
+   "id": "acc237",
+   "code": "237",
+   "name": "شيكات صادرة لم تُصرف (أوراق دفع)",
+   "parent": "23",
+   "balance": 0
+  },
+  {
+   "id": "acc239",
+   "code": "239",
+   "name": "مكافات سنويه مستحقه",
+   "parent": "23",
+   "balance": 0
+  },
+  {
+   "id": "acc3",
+   "code": "3",
+   "name": "المصروفات",
+   "parent": null,
+   "balance": 0
+  },
+  {
+   "id": "acc31",
+   "code": "31",
+   "name": "تكلفة المبيعات",
+   "parent": "3",
+   "balance": 0
+  },
+  {
+   "id": "acc311",
+   "code": "311",
+   "name": "تكلفة البضاعة المباعة",
+   "parent": "31",
+   "balance": 1240000
+  },
+  {
+   "id": "acc32",
+   "code": "32",
+   "name": "مصروفات التشغيل",
+   "parent": "3",
+   "balance": 0
+  },
+  {
+   "id": "acc321",
+   "code": "321",
+   "name": "مرتبات وأجور تشغيلية",
+   "parent": "32",
    "balance": 0
   },
   {
@@ -897,6 +778,13 @@ window.ACC_SEED = {
    "name": "أجور عمالة تشغيلية",
    "parent": "321",
    "balance": 265000
+  },
+  {
+   "id": "acc322",
+   "code": "322",
+   "name": "إيجارات تشغيلية",
+   "parent": "32",
+   "balance": 0
   },
   {
    "id": "acc32201",
@@ -941,6 +829,13 @@ window.ACC_SEED = {
    "balance": 48000
   },
   {
+   "id": "acc323",
+   "code": "323",
+   "name": "مصروفات المخازن التشغيلية",
+   "parent": "32",
+   "balance": 0
+  },
+  {
    "id": "acc32301",
    "code": "32301",
    "name": "مصروف مخزن الأسمدة",
@@ -983,6 +878,13 @@ window.ACC_SEED = {
    "balance": 0
   },
   {
+   "id": "acc324",
+   "code": "324",
+   "name": "مصروفات تشغيل أخرى",
+   "parent": "32",
+   "balance": 0
+  },
+  {
    "id": "acc32401",
    "code": "32401",
    "name": "وقود وزيوت المعدات",
@@ -1002,6 +904,20 @@ window.ACC_SEED = {
    "name": "كهرباء ومياه",
    "parent": "324",
    "balance": 36000
+  },
+  {
+   "id": "acc33",
+   "code": "33",
+   "name": "المصروفات التسويقية",
+   "parent": "3",
+   "balance": 0
+  },
+  {
+   "id": "acc331",
+   "code": "331",
+   "name": "مرتبات وأجور تسويقية",
+   "parent": "33",
+   "balance": 0
   },
   {
    "id": "acc33101",
@@ -1039,6 +955,13 @@ window.ACC_SEED = {
    "balance": 0
   },
   {
+   "id": "acc332",
+   "code": "332",
+   "name": "إيجارات تسويقية",
+   "parent": "33",
+   "balance": 0
+  },
+  {
    "id": "acc33201",
    "code": "33201",
    "name": "إيجار سيارات تسويقية",
@@ -1057,6 +980,20 @@ window.ACC_SEED = {
    "code": "33203",
    "name": "إيجار شاحنات مبردة تسويقية",
    "parent": "332",
+   "balance": 0
+  },
+  {
+   "id": "acc34",
+   "code": "34",
+   "name": "المصروفات الإدارية والعمومية",
+   "parent": "3",
+   "balance": 0
+  },
+  {
+   "id": "acc341",
+   "code": "341",
+   "name": "مرتبات وأجور إدارية",
+   "parent": "34",
    "balance": 0
   },
   {
@@ -1107,6 +1044,13 @@ window.ACC_SEED = {
    "name": "حصة الشركة في التأمينات",
    "parent": "341",
    "balance": 58000
+  },
+  {
+   "id": "acc342",
+   "code": "342",
+   "name": "البدلات",
+   "parent": "34",
+   "balance": 0
   },
   {
    "id": "acc34201",
@@ -1179,6 +1123,13 @@ window.ACC_SEED = {
    "balance": 0
   },
   {
+   "id": "acc343",
+   "code": "343",
+   "name": "إيجارات إدارية",
+   "parent": "34",
+   "balance": 0
+  },
+  {
    "id": "acc34301",
    "code": "34301",
    "name": "إيجار سيارات إدارية",
@@ -1214,6 +1165,13 @@ window.ACC_SEED = {
    "balance": 0
   },
   {
+   "id": "acc344",
+   "code": "344",
+   "name": "مصروفات المخازن الإدارية",
+   "parent": "34",
+   "balance": 0
+  },
+  {
    "id": "acc34401",
    "code": "34401",
    "name": "مصروف مخزن قطع الغيار إدارية",
@@ -1239,6 +1197,13 @@ window.ACC_SEED = {
    "code": "34404",
    "name": "مصروف مخزن الإنشاءات إدارية",
    "parent": "344",
+   "balance": 0
+  },
+  {
+   "id": "acc345",
+   "code": "345",
+   "name": "الوقود والصيانة",
+   "parent": "34",
    "balance": 0
   },
   {
@@ -1274,6 +1239,13 @@ window.ACC_SEED = {
    "code": "34505",
    "name": "صيانة تروسيكل",
    "parent": "345",
+   "balance": 0
+  },
+  {
+   "id": "acc346",
+   "code": "346",
+   "name": "مصروفات عمومية متنوعة",
+   "parent": "34",
    "balance": 0
   },
   {
@@ -1389,10 +1361,325 @@ window.ACC_SEED = {
    "balance": 96000
   },
   {
-   "id": "acc23110",
-   "code": "23110",
-   "name": "مورد برادات",
-   "parent": "231",
+   "id": "acc34617",
+   "code": "34617",
+   "name": "اعانه مرضيه",
+   "parent": "346",
+   "balance": 0
+  },
+  {
+   "id": "acc34618",
+   "code": "34618",
+   "name": "ادوات مكتبيه",
+   "parent": "346",
+   "balance": 0
+  },
+  {
+   "id": "acc34619",
+   "code": "34619",
+   "name": "ادوات نظافه",
+   "parent": "346",
+   "balance": 0
+  },
+  {
+   "id": "acc34620",
+   "code": "34620",
+   "name": "ادويه",
+   "parent": "346",
+   "balance": 0
+  },
+  {
+   "id": "acc34621",
+   "code": "34621",
+   "name": "اشتراك كارته",
+   "parent": "346",
+   "balance": 0
+  },
+  {
+   "id": "acc34622",
+   "code": "34622",
+   "name": "اكراميات شحن",
+   "parent": "346",
+   "balance": 0
+  },
+  {
+   "id": "acc34623",
+   "code": "34623",
+   "name": "اكراميات كناتر مخازن",
+   "parent": "346",
+   "balance": 0
+  },
+  {
+   "id": "acc34624",
+   "code": "34624",
+   "name": "بدل انتقال",
+   "parent": "346",
+   "balance": 0
+  },
+  {
+   "id": "acc34625",
+   "code": "34625",
+   "name": "تعويضات",
+   "parent": "346",
+   "balance": 0
+  },
+  {
+   "id": "acc34626",
+   "code": "34626",
+   "name": "حراسه",
+   "parent": "346",
+   "balance": 0
+  },
+  {
+   "id": "acc34627",
+   "code": "34627",
+   "name": "رفع خصم",
+   "parent": "346",
+   "balance": 0
+  },
+  {
+   "id": "acc34628",
+   "code": "34628",
+   "name": "سمسمره وعمولات",
+   "parent": "346",
+   "balance": 0
+  },
+  {
+   "id": "acc34629",
+   "code": "34629",
+   "name": "صيانه سياره",
+   "parent": "346",
+   "balance": 0
+  },
+  {
+   "id": "acc34632",
+   "code": "34632",
+   "name": "صيانه موازين",
+   "parent": "346",
+   "balance": 0
+  },
+  {
+   "id": "acc34633",
+   "code": "34633",
+   "name": "صيانه موتور",
+   "parent": "346",
+   "balance": 0
+  },
+  {
+   "id": "acc34634",
+   "code": "34634",
+   "name": "كارتات طريق",
+   "parent": "346",
+   "balance": 0
+  },
+  {
+   "id": "acc34635",
+   "code": "34635",
+   "name": "كسح مياه",
+   "parent": "346",
+   "balance": 0
+  },
+  {
+   "id": "acc34636",
+   "code": "34636",
+   "name": "كورسات وتدريبات",
+   "parent": "346",
+   "balance": 0
+  },
+  {
+   "id": "acc34637",
+   "code": "34637",
+   "name": "مرتبات لم تدرج",
+   "parent": "346",
+   "balance": 0
+  },
+  {
+   "id": "acc34638",
+   "code": "34638",
+   "name": "مصروفات استثماريه",
+   "parent": "346",
+   "balance": 0
+  },
+  {
+   "id": "acc34639",
+   "code": "34639",
+   "name": "مصروفات الثروه الحيوانيه",
+   "parent": "346",
+   "balance": 0
+  },
+  {
+   "id": "acc34641",
+   "code": "34641",
+   "name": "مصروفات تصفيه",
+   "parent": "346",
+   "balance": 0
+  },
+  {
+   "id": "acc34642",
+   "code": "34642",
+   "name": "مصروفات جنازه",
+   "parent": "346",
+   "balance": 0
+  },
+  {
+   "id": "acc34644",
+   "code": "34644",
+   "name": "مصروفات غاز",
+   "parent": "346",
+   "balance": 0
+  },
+  {
+   "id": "acc34645",
+   "code": "34645",
+   "name": "مصروفات كهرباء",
+   "parent": "346",
+   "balance": 0
+  },
+  {
+   "id": "acc34646",
+   "code": "34646",
+   "name": "مصروفات مياه",
+   "parent": "346",
+   "balance": 0
+  },
+  {
+   "id": "acc34648",
+   "code": "34648",
+   "name": "مصروفات نقل بطاطا",
+   "parent": "346",
+   "balance": 0
+  },
+  {
+   "id": "acc34649",
+   "code": "34649",
+   "name": "مكافاه زواج",
+   "parent": "346",
+   "balance": 0
+  },
+  {
+   "id": "acc34650",
+   "code": "34650",
+   "name": "نهايه خدمه",
+   "parent": "346",
+   "balance": 0
+  },
+  {
+   "id": "acc34651",
+   "code": "34651",
+   "name": "بدل حضانه",
+   "parent": "346",
+   "balance": 0
+  },
+  {
+   "id": "acc34652",
+   "code": "34652",
+   "name": "مصروفات عمومية ونثرية",
+   "parent": "346",
+   "balance": 0
+  },
+  {
+   "id": "acc34653",
+   "code": "34653",
+   "name": "مكافاه استثنائيه",
+   "parent": "346",
+   "balance": 0
+  },
+  {
+   "id": "acc34654",
+   "code": "34654",
+   "name": "نولون نقل",
+   "parent": "346",
+   "balance": 0
+  },
+  {
+   "id": "acc34655",
+   "code": "34655",
+   "name": "سمسره وعمولات",
+   "parent": "346",
+   "balance": 0
+  },
+  {
+   "id": "acc34656",
+   "code": "34656",
+   "name": "لاغي",
+   "parent": "346",
+   "balance": 0
+  },
+  {
+   "id": "acc4",
+   "code": "4",
+   "name": "الإيرادات",
+   "parent": null,
+   "balance": 0
+  },
+  {
+   "id": "acc41",
+   "code": "41",
+   "name": "إيرادات النشاط",
+   "parent": "4",
+   "balance": 0
+  },
+  {
+   "id": "acc411",
+   "code": "411",
+   "name": "مبيعات السوق المحلي",
+   "parent": "41",
+   "balance": 2980000
+  },
+  {
+   "id": "acc412",
+   "code": "412",
+   "name": "مبيعات الشتلات",
+   "parent": "41",
+   "balance": 0
+  },
+  {
+   "id": "acc413",
+   "code": "413",
+   "name": "مبيعات الخردة",
+   "parent": "41",
+   "balance": 0
+  },
+  {
+   "id": "acc414",
+   "code": "414",
+   "name": "مبيعات الثروة الحيوانية",
+   "parent": "41",
+   "balance": 0
+  },
+  {
+   "id": "acc42",
+   "code": "42",
+   "name": "إيرادات أخرى",
+   "parent": "4",
+   "balance": 0
+  },
+  {
+   "id": "acc421",
+   "code": "421",
+   "name": "إيرادات تأجير المعدات",
+   "parent": "42",
+   "balance": 85000
+  },
+  {
+   "id": "acc422",
+   "code": "422",
+   "name": "إيرادات متنوعة",
+   "parent": "42",
+   "balance": 12000
+  },
+  {
+   "id": "acc423",
+   "code": "423",
+   "name": "إيرادات أخرى (عملاء آخرون)",
+   "parent": "42",
+   "balance": 0
+  },
+  {
+   "id": "acc424",
+   "code": "424",
+   "name": "إيرادات مواد التعبئة",
+   "parent": "42",
    "balance": 0
   }
  ],
@@ -1456,7 +1743,7 @@ window.ACC_SEED = {
    "phone": "0623334455",
    "city": "السويس",
    "opening": 50000,
-   "category": "مورد بضاعة"
+   "category": "مورد بضاعه"
   },
   {
    "id": "suppliers-002",
@@ -1465,7 +1752,7 @@ window.ACC_SEED = {
    "phone": "0225556677",
    "city": "القاهرة",
    "opening": 0,
-   "category": "مورد معدات محطة"
+   "category": "مورد شاحنات"
   },
   {
    "id": "suppliers-003",
@@ -1483,13 +1770,13 @@ window.ACC_SEED = {
    "phone": "0554443322",
    "city": "العاشر من رمضان",
    "opening": 30000,
-   "category": "مورد بضاعة"
+   "category": "مورد بضاعه"
   },
   {
    "id": "suppliers-005",
    "code": "S-005",
    "name": "مقاول عمالة الأمل",
-   "category": "مورد عمالة مزارع",
+   "category": "مورد عماله",
    "city": "",
    "phone": "",
    "opening": 0
@@ -1498,7 +1785,7 @@ window.ACC_SEED = {
    "id": "suppliers-006",
    "code": "S-006",
    "name": "مقاول عمالة النور",
-   "category": "مورد عمالة مزارع",
+   "category": "مورد عماله",
    "city": "",
    "phone": "",
    "opening": 0
@@ -1507,7 +1794,7 @@ window.ACC_SEED = {
    "id": "suppliers-007",
    "code": "S-007",
    "name": "شركة النقل السريع",
-   "category": "مورد سيارات مزارع",
+   "category": "مورد خدمات",
    "city": "",
    "phone": "",
    "opening": 0
@@ -1516,7 +1803,7 @@ window.ACC_SEED = {
    "id": "suppliers-008",
    "code": "S-008",
    "name": "مؤسسة المعدات الزراعية",
-   "category": "مورد معدات مزارع",
+   "category": "مورد سيارات",
    "city": "",
    "phone": "",
    "opening": 0
@@ -1525,7 +1812,7 @@ window.ACC_SEED = {
    "id": "suppliers-009",
    "code": "S-009",
    "name": "مقاول عمالة المحطة",
-   "category": "مورد عمالة محطة",
+   "category": "مورد معدات",
    "city": "",
    "phone": "",
    "opening": 0
@@ -1534,7 +1821,7 @@ window.ACC_SEED = {
    "id": "suppliers-010",
    "code": "S-010",
    "name": "شركة كلارك للمعدات",
-   "category": "مورد معدات محطة",
+   "category": "مورد شاحنات",
    "city": "",
    "phone": "",
    "opening": 0
@@ -1543,7 +1830,7 @@ window.ACC_SEED = {
    "id": "suppliers-011",
    "code": "S-011",
    "name": "شركة التبريد للنقل",
-   "category": "مورد سيارات محطة",
+   "category": "مقاول انشاءات",
    "city": "",
    "phone": "",
    "opening": 0
@@ -1552,7 +1839,7 @@ window.ACC_SEED = {
    "id": "suppliers-012",
    "code": "S-012",
    "name": "شركة البرادات المصرية",
-   "category": "مورد برادات",
+   "category": "مورد شاحنات",
    "city": "",
    "phone": "",
    "openDr": 0,
@@ -2142,8 +2429,9 @@ window.ACC_SEED = {
    "code": "B-01",
    "name": "خزينة السادات الرئيسية",
    "type": "خزينة",
-   "accountNo": "1211"
-  , "branch": "فرع السادات"},
+   "accountNo": "1211",
+   "branch": "فرع السادات"
+  },
   {
    "id": "cashboxes-002",
    "code": "B-02",
@@ -2156,15 +2444,17 @@ window.ACC_SEED = {
    "code": "B-03",
    "name": "خزينة النوبارية",
    "type": "خزينة",
-   "accountNo": "1213"
-  , "branch": "فرع النوبارية"},
+   "accountNo": "1213",
+   "branch": "فرع النوبارية"
+  },
   {
    "id": "cashboxes-004",
    "code": "B-04",
    "name": "خزينة المكتب العام",
    "type": "خزينة",
-   "accountNo": "1214"
-  , "branch": "المكتب العام"},
+   "accountNo": "1214",
+   "branch": "المكتب العام"
+  },
   {
    "id": "cashboxes-005",
    "code": "B-05",
@@ -2287,7 +2577,7 @@ window.ACC_SEED = {
    "box": "بنك مصر",
    "party": "شركة السويس للأسمنت",
    "invoice": "PI-2206",
-   "account": "2312 - مورد بضاعة",
+   "account": "2312 - مورد بضاعه",
    "amount": 60000,
    "desc": "دفعة من فاتورة PI-2206"
   },
@@ -3155,11 +3445,38 @@ window.ACC_SEED = {
    "manager": "",
    "phone": ""
   },
-  {"id":"branches-004","code":"BR-04","name":"ريجوا","address":"","manager":"","phone":""},
-  {"id":"branches-005","code":"BR-05","name":"النموذجيه","address":"","manager":"","phone":""},
-  {"id":"branches-006","code":"BR-06","name":"الفيوم","address":"","manager":"","phone":""},
-  {"id":"branches-007","code":"BR-07","name":"محطه موردين","address":"","manager":"","phone":""}
- 
+  {
+   "id": "branches-004",
+   "code": "BR-04",
+   "name": "ريجوا",
+   "address": "",
+   "manager": "",
+   "phone": ""
+  },
+  {
+   "id": "branches-005",
+   "code": "BR-05",
+   "name": "النموذجيه",
+   "address": "",
+   "manager": "",
+   "phone": ""
+  },
+  {
+   "id": "branches-006",
+   "code": "BR-06",
+   "name": "الفيوم",
+   "address": "",
+   "manager": "",
+   "phone": ""
+  },
+  {
+   "id": "branches-007",
+   "code": "BR-07",
+   "name": "محطه موردين",
+   "address": "",
+   "manager": "",
+   "phone": ""
+  }
  ],
  "salesItems": [
   {
