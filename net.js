@@ -304,6 +304,8 @@ const UI_CSS = `
 #gbar *{box-sizing:border-box}
 #gbar::before{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,#e63946,#ffb703,#22c3b5,#1f9d55);opacity:.85}
 #gbar.solo::before{display:none}
+html.rot #gbar{padding-top:6px;padding-bottom:6px}
+html.rot .gm{padding-top:calc(var(--gbar,0px) + 8px)!important;padding-bottom:8px!important}
 #gbar .gb-back{width:38px;height:38px;flex:none;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:#fff6e6;font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0}
 #gbar .gb-t{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
 #gbar .gb-t img{width:32px;height:32px;border-radius:9px;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
@@ -431,6 +433,21 @@ const UI_CSS = `
 #invCard .y{background:#22c3b5;color:#062b28}#invCard .n{background:rgba(255,255,255,.14);color:#fff}`;
 const GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
 
+// A menu never runs off the screen: when its buttons need more room than the phone has, they shrink to fit.
+function fitMenus() {
+  document.querySelectorAll('.gm').forEach((gm) => {
+    if (gm.hidden || !gm.offsetParent && getComputedStyle(gm).position !== 'fixed') return;
+    const parts = [...gm.querySelectorAll('.gm-cols,.gm-hero')];
+    const inn = gm.querySelector('.gm-in');
+    for (const el of parts.concat(inn ? [inn] : [])) el.style.zoom = '';
+    for (const el of parts) {
+      const need = el.scrollHeight, have = el.clientHeight;
+      if (have > 40 && need > have + 1) el.style.zoom = String(Math.max(0.42, have / need).toFixed(3));
+    }
+    if (inn) { const need = inn.scrollHeight, have = inn.clientHeight; if (have > 40 && need > have + 1) inn.style.zoom = String(Math.max(0.42, have / need).toFixed(3)); }
+  });
+}
+
 // Top bar for a game's menu (back · game name · who's online · settings), the online list and the settings sheet.
 // opts: { getLobby, getName, setName(n), invite?, bar?: { title, icon, back(), extra: [elements moved into settings], onProfile() } }
 // Without opts.bar (Street War) only the online button is shown, at the top corner.
@@ -540,7 +557,7 @@ export function onlinePanel(opts) {
       return `<li class="${p.sameTab ? 'me' : ''}"><span class="av" style="--mc:${col}">${face}</span><span class="tx"><b>${esc(String(pl.n).slice(0, 14))}${p.sameTab ? ' (إنت)' : ''}</b><small>${busy ? '<span class="st b">🎮 بيلعب</span>' : '<span class="st f">● فاضي</span>'} · ${esc(short[pl.game] || '')}</small></span>${btn}</li>`; }).join('') : '<li class="empty">مفيش حد تاني دلوقتي</li>';
   }
   setInterval(render, 2000);
-  setBarH();
+  setBarH(); fitMenus(); setInterval(fitMenus, 700); addEventListener('resize', () => requestAnimationFrame(fitMenus));
   return { el, render, settings: B ? openSettings : () => {}, show: (on) => { el.hidden = !on; if (!on) { drop.hidden = true; if (sheet) sheet.hidden = true; } setBarH(); if (on) render(); } };
 }
 
