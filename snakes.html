@@ -63,21 +63,29 @@ h1{font-size:50px}h2{font-size:36px}
 @keyframes pulse{50%{transform:scale(1.08)}}
 #dRow{display:flex;align-items:center;gap:14px}
 #dRow p{margin:0;font-weight:800;min-width:120px;text-align:center}
-@media (max-width:720px){ #lobby,#roomOv{padding-top:calc(150px + env(safe-area-inset-top,0px))} }
+
 #msg{position:fixed;top:40%;left:0;right:0;text-align:center;font:400 44px Lalezar,Cairo;color:var(--sf);text-shadow:3px 3px 0 #a3201f;pointer-events:none;z-index:15}
 </style>
 </head>
 <body>
-<div class="ov" id="lobby"><div class="card"><div class="strip"></div><div class="in">
- <button class="back" id="toHub">→ رجوع لقايمة الألعاب</button>
- <h1>السلم والتعبان</h1>
- <p id="lobStat">بنوصل…</p>
- <button class="go" id="vsCpu">العب ضد الكمبيوتر</button>
- <button class="go ghost" id="two">اتنين على نفس الموبايل</button>
- <div class="row2"><button class="go alt" id="quick">ادخل أوضة صاحبك</button><button class="go alt" id="newRoom">اعمل أوضة</button></div>
- <span class="lbl">أوض مفتوحة</span><ul class="nlist" id="rooms"></ul>
- <p style="font-size:13px;opacity:.85;margin:12px 0 0">ارمي الزهر وامشي. السلم 🪜 بيطلّعك، والتعبان 🐍 بينزّلك. أول واحد يوصل ١٠٠ بالظبط يكسب، والـ ٦ بيديك رمية كمان.</p>
-</div></div></div>
+<div class="gm" id="lobby" style="--gm-ac:#e8403f;--gm-bg:#0f3322;--gm-bg2:#1e5a3a">
+ <button class="back" id="toHub" hidden>رجوع</button>
+ <div class="gm-in">
+  <div class="gm-hero"><img src="assets/icons/snakes.png" alt=""><span class="gm-t"><b>السلم والتعبان</b><small>السلم 🪜 بيطلّعك والتعبان 🐍 بينزّلك. أول واحد يوصل ١٠٠ بالظبط يكسب</small></span></div>
+  <div class="gm-cols">
+   <div class="gm-col">
+    <button class="gm-btn" id="vsCpu">🤖 العب ضد الكمبيوتر</button>
+    <button class="gm-btn g" id="two">📱 اتنين على نفس الموبايل</button>
+    <div class="gm-row"><button class="gm-btn s" id="quick">👥 أوضة صاحبك</button><button class="gm-btn s" id="newRoom">➕ أوضة جديدة</button></div>
+    <p class="gm-stat" id="lobStat">بنوصل…</p>
+   </div>
+   <div class="gm-col">
+    <div class="gm-lbl">أوض مفتوحة دلوقتي</div><ul class="gm-rooms" id="rooms"></ul>
+    <p class="gm-tip">الـ ٦ بيديك رمية كمان، ولو عديت ١٠٠ بترجع بالباقي.</p>
+   </div>
+  </div>
+ </div>
+</div>
 
 <div class="ov" id="roomOv" hidden><div class="card"><div class="strip"></div><div class="in">
  <h2>أوضة السلم والتعبان</h2>
@@ -227,13 +235,14 @@ function tick(){ if(G&&!G.over&&iRun()&&!busy){ const p=G.players[G.turn]; const
 
 // ================= online: two players, the room owner's phone runs the rules =================
 const OP=onlinePanel({getLobby:()=>NET.lobby,getName:()=>PROFILE.n,setName:n=>{ PROFILE.n=n; saveProfile(n,null); announce(); },
+ bar:{title:'السلم والتعبان',icon:'assets/icons/snakes.png',back:()=>$('toHub').click(),onProfile:p=>{ PROFILE.c=p.c; announce(); }},
  invite:{game:'snk',label:'السلم والتعبان',make:async()=>{ if(!NET.room) await joinRoom('snk-'+Math.random().toString(36).slice(2,8),true); if(NET.host) NET.autoGo=true; return NET.code; },accept:code=>{ if(NET.room) leave(); joinRoom(code,false); }}});
 function roomPeers(){ return NET.room?NET.room.peers().filter(p=>p.presence&&typeof p.presence.n==='string'):[]; }
 function hostPeer(){ return roomPeers().find(p=>p.presence.hs===1)||null; }
 function announce(){ if(!NET.lobby) return; NET.lobby.presence({pl:{n:PROFILE.n,c:PROFILE.c,st:NET.room?'wait':'lobby',pb:G&&!G.over?1:0,game:'snk',code:NET.room?NET.code:null},sopen:NET.host&&(!G||G.over)?{code:NET.code,n:PROFILE.n,k:roomPeers().length,t:Date.now()}:null}).catch(()=>{}); }
 function pushPresence(){ const R=NET.room; if(!R) return; const p={n:PROFILE.n,c:PROFILE.c,hs:NET.host?1:0,vm:VOICE.mic?1:0,a:NET.act}; if(NET.host) p.g=G; R.presence(p).catch(()=>{}); }
 function renderLobby(){ if($('lobby').hidden) return; if(!NET.lobby){ $('lobStat').textContent=NET.off?'مش متصل بالنت. تقدر تلعب ضد الكمبيوتر أو مع صاحبك على نفس الموبايل.':'بنوصل…'; $('rooms').innerHTML='<li class="empty">—</li>'; return; }
- $('lobStat').textContent='العب مع صاحبك أونلاين وكلّمه بالصوت، أو ادعي أي حد أونلاين من القايمة اللي على الجنب.';
+ $('lobStat').textContent='العب مع صاحبك أونلاين وكلّمه بالصوت، أو ادعي أي حد من زرار 🟢 أونلاين اللي فوق.';
  const rooms=NET.lobby.peers().filter(p=>!p.sameTab&&p.presence&&p.presence.sopen&&/^snk-[a-z0-9]{4,10}$/.test(p.presence.sopen.code||'')).map(p=>p.presence.sopen);
  $('rooms').innerHTML=rooms.length?rooms.map(o=>`<li><span><b>${esc(String(o.n).slice(0,14))}</b><br><small>${AD(clamp(o.k|0,1,2))}/٢</small></span><button data-code="${esc(o.code)}" ${(o.k|0)>=2?'disabled':''}>${(o.k|0)>=2?'كاملة':'ادخل'}</button></li>`).join(''):'<li class="empty">مفيش أوض مفتوحة. اعمل أوضة!</li>'; }
 $('rooms').onclick=e=>{ const b=e.target.closest('button[data-code]'); if(b&&!b.disabled) joinRoom(b.dataset.code,false); };

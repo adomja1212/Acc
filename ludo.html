@@ -75,7 +75,7 @@ h1{font-size:56px}h2{font-size:38px}
 #emoBar button{font-size:30px;background:none;border:0;width:48px;height:48px}
 .coins{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(#ffe27a,#f6b81c);color:#5a3400;font:800 16px Cairo;border-radius:999px;padding:4px 14px 4px 10px;box-shadow:0 3px 0 #b07a00,inset 0 1px 0 #fff6c8}
 .coins i{font-style:normal;font-size:18px}
-#lobby .coins{font-size:20px;margin:2px 0 4px}
+#lobby .coins{font-size:15px;flex:none;padding:3px 12px 3px 8px}
 .mygifts{font-size:13px;opacity:.9;margin:2px 0 8px;min-height:18px}
 #bottom .coins{height:40px;align-self:center;box-shadow:0 3px 0 #b07a00}
 #giftBar{position:fixed;bottom:calc(70px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:min(94vw,440px);background:var(--card);border-radius:18px;padding:10px 10px 12px;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.5)}
@@ -102,16 +102,23 @@ h1{font-size:56px}h2{font-size:38px}
 </style>
 </head>
 <body>
-<div class="ov" id="lobby"><div class="card"><div class="strip"></div><div class="in">
- <button class="back" id="toHub">→ رجوع لقايمة الألعاب</button>
- <h1>لودو</h1>
- <div class="coins" title="عملات اللعبة"><i>🪙</i><b>٠</b></div>
- <div class="mygifts" id="myGifts"></div>
- <p id="lobStat">بنوصل…</p>
- <button class="go" id="vsCpu">العب ضد الكمبيوتر</button>
- <div class="row2"><button class="go alt" id="quick">ادخل أوضة صحابك</button><button class="go alt" id="newRoom">اعمل أوضة</button></div>
- <span class="lbl">أوض مفتوحة</span><ul class="nlist" id="rooms"></ul>
-</div></div></div>
+<div class="gm" id="lobby" style="--gm-ac:#e8403f;--gm-bg:#171a52;--gm-bg2:#3b44b0">
+ <button class="back" id="toHub" hidden>رجوع</button>
+ <div class="gm-in">
+  <div class="gm-hero"><div class="coins gm-badge" title="عملات اللعبة"><i>🪙</i><b>٠</b></div><img src="assets/icons/ludo.png" alt=""><span class="gm-t"><b>لودو</b><small>من ٢ لـ٤ لاعبين، ضد الكمبيوتر أو أونلاين بالصوت</small></span></div>
+  <div class="gm-cols">
+   <div class="gm-col">
+    <button class="gm-btn" id="vsCpu">🤖 العب ضد الكمبيوتر</button>
+    <div class="gm-row"><button class="gm-btn s" id="quick">👥 أوضة صحابك</button><button class="gm-btn s" id="newRoom">➕ أوضة جديدة</button></div>
+    <p class="gm-stat" id="lobStat">بنوصل…</p>
+   </div>
+   <div class="gm-col">
+    <div class="gm-lbl">أوض مفتوحة دلوقتي</div><ul class="gm-rooms" id="rooms"></ul>
+    <p class="gm-tip mygifts" id="myGifts"></p>
+   </div>
+  </div>
+ </div>
+</div>
 
 <div class="ov" id="roomOv" hidden><div class="card"><div class="strip"></div><div class="in">
  <h2>أوضة اللودو</h2>
@@ -345,6 +352,7 @@ function showEmo(seat,e){ const card=document.querySelector(`.pc[data-s="${seat}
 
 // ================= online rooms =================
 const OP=onlinePanel({getLobby:()=>NET.lobby,getName:()=>PROFILE.n,setName:n=>{ PROFILE.n=n; saveProfile(n,null); announce(); },
+ bar:{title:'لودو',icon:'assets/icons/ludo.png',back:()=>$('toHub').click(),onProfile:p=>{ PROFILE.c=p.c; announce(); }},
  invite:{game:'ludo',label:'لودو',make:async()=>{ if(!NET.room) await joinRoom('ludo-'+Math.random().toString(36).slice(2,8),true); return NET.code; },accept:code=>{ if(NET.room) leave(); joinRoom(code,false); }}});
 function roomPeers(){ return NET.room?NET.room.peers().filter(p=>p.presence&&typeof p.presence.n==='string'):[]; }
 function hostPeer(){ return roomPeers().find(p=>p.presence.hs===1)||null; }

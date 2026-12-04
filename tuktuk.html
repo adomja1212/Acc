@@ -36,7 +36,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bar{width:220px;height:8px;border-radius:4px;background:rgba(255,255,255,.12);margin:18px auto 0;overflow:hidden}
 .bar i{display:block;height:100%;width:30%;background:var(--sf);animation:ld 1.1s ease-in-out infinite alternate}
 @keyframes ld{to{transform:translateX(-230%)}}
-#menu{position:fixed;top:0;bottom:0;right:0;width:min(440px,100%);display:flex;flex-direction:column;overflow-y:auto;padding:24px max(24px,env(safe-area-inset-right,0px)) 24px 24px;z-index:20;pointer-events:none}
+body:has(#menu:not([hidden])) #touch{display:none!important}
+.gm-hero.tk{container-type:size;background:rgba(18,6,10,.45)}
+.gm-hero.tk .vehpic{width:min(100%,420px,115cqh);flex:none;margin:0}
+#tukSet .row{margin:0 0 12px}#tukSet .seg{flex-wrap:wrap}#tukSet .seg button{flex:1 1 30%;font-size:13px}
 .card{margin-block:auto;flex:none;pointer-events:auto;background:var(--card);border-radius:18px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.4);border:1px solid rgba(255,183,3,.25);backdrop-filter:blur(6px)}
 .card .in{padding:22px 24px 24px}
 .card h1{margin:0;font-size:clamp(52px,8vw,74px);line-height:1;color:var(--sf);text-shadow:3px 3px 0 var(--red)}
@@ -141,7 +144,6 @@ td i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-inline
 .go.alt{background:var(--tq);box-shadow:0 5px 0 #11756c;color:#062b28}
 @media (max-height:780px){ .keys{display:none} .card .sub{display:none} .card h1{font-size:52px} }
 @media (max-width:720px){
- html:not(.rot) #menu{top:auto;max-height:100%;width:100%;padding:12px max(12px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
  html:not(.rot) .card .in{padding:14px 16px 16px}
  html:not(.rot) .card h1{font-size:46px}
  html:not(.rot) .card .sub{display:none}
@@ -171,29 +173,23 @@ body.touch #touch{display:block}
 
 <div id="loading"><div><div class="disp">توكتوك رالي</div><p>بنرصّ الشوارع ونلمّع التكاتك…</p><div class="bar"><i></i></div></div></div>
 
-<div id="menu" hidden>
- <div class="card">
-  <div class="truck"></div>
-  <div class="in">
-   <h1 class="disp">توكتوك رالي</h1>
-   <p class="sub">سباق ٦ تكاتك في شوارع المحروسة وقت المغرب. الأهرامات وراك، والخط قدامك.</p>
-   <div class="row"><label for="pname">اسم السوّاق</label><input id="pname" class="tin" maxlength="14" autocomplete="off" placeholder="اكتب اسمك"></div>
-   <div class="row"><label>الحلبة</label><div class="seg" id="tracks"></div><p class="tsub" id="tsub"></p></div>
-   <div class="row"><label>عدد اللفّات</label><div class="seg" id="laps"><button data-v="1">لفة</button><button data-v="3" aria-pressed="true">٣ لفّات</button><button data-v="5">٥ لفّات</button></div></div>
-   <details class="settings" id="settings"><summary>الإعدادات</summary>
-    <div class="row"><label>عربيتك: دوس على الصورة يتغيّر اللون</label>
-     <button class="vehpic" id="vehPic" aria-label="غيّر اللون"><canvas id="vehCv" width="480" height="280"></canvas><span id="vehCol">أحمر</span></button>
-     <div class="seg" id="vehType"><button data-v="tuk">توكتوك</button><button data-v="moto">موتوسيكل</button><button data-v="deliv">دليفري</button><button data-v="super">🏎️ سوبر كار (سقف أسود)</button><button data-v="sport">🏎️ سبور إيطالي</button></div></div>
-    <div class="row"><label>الجو</label><div class="seg" id="wx"><button data-v="day">نهار</button><button data-v="sunset">مغرب</button><button data-v="night">ليل</button><button data-v="rain">مطر</button><button data-v="snow">تلج</button></div></div>
-    <div class="row" id="steerRow" hidden><label>السواقة على الموبايل</label><div class="seg" id="steer"><button data-v="btn" aria-pressed="true">بالأزرار</button><button data-v="tilt">بإمالة الموبايل</button></div><p class="tsub" id="steerMsg"></p></div>
-    <div class="row"><label>جودة الجرافيك</label><div class="seg" id="qual"><button data-v="ultra">أقصى</button><button data-v="high">عالية</button><button data-v="med">متوسطة</button><button data-v="low">خفيفة</button></div></div>
-   </details>
-   <button class="go" id="start">يلّا بينا!</button>
-   <button class="go alt online" id="online">العب أونلاين مع صحابك</button>
-   <button class="quitapp" id="exitApp">رجوع لقايمة الألعاب</button>
-   <p class="tsub" id="ver" hidden style="text-align:center"></p>
-   <p class="keys"><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> أو <kbd>W A S D</kbd> للسواقة · <kbd>↓</kbd> فرامل · <kbd>X</kbd> رجوع لورا · <kbd>مسافة</kbd> دريفت · <kbd>Shift</kbd> نيترو · <kbd>H</kbd> كلاكس · <kbd>C</kbd> الكاميرا · <kbd>R</kbd> رجوع للطريق · <kbd>P</kbd> وقفة</p>
-  </div>
+<div class="gm" id="menu" hidden style="--gm-ac:#e63946;background:linear-gradient(90deg,rgba(18,6,10,.25),rgba(18,6,10,.78) 55%)">
+ <input id="pname" maxlength="14" autocomplete="off" hidden><button id="exitApp" hidden>رجوع</button>
+ <div class="gm-in">
+  <div class="gm-hero tk"><button class="vehpic" id="vehPic" aria-label="غيّر اللون"><canvas id="vehCv" width="480" height="280"></canvas><span id="vehCol">أحمر</span></button><span class="gm-t"><b>توكتوك رالي</b><small>دوس على العربية يتغيّر لونها · غيّر نوعها من ⚙️ الإعدادات</small></span></div>
+  <div class="gm-cols"><div class="gm-col">
+   <div class="gm-lbl">الحلبة</div><div class="gm-seg" id="tracks"></div><p class="gm-stat" id="tsub"></p>
+   <div class="gm-lbl">عدد اللفّات</div><div class="gm-seg" id="laps"><button data-v="1">لفة</button><button data-v="3" aria-pressed="true">٣ لفّات</button><button data-v="5">٥ لفّات</button></div>
+   <button class="gm-btn" id="start">🏁 يلّا بينا!</button>
+   <button class="gm-btn s" id="online">🌐 العب أونلاين مع صحابك</button>
+   <p class="gm-stat" id="ver" hidden></p>
+  </div></div>
+ </div>
+ <div id="tukSet" hidden>
+  <div class="row"><div class="gl">نوع العربية</div><div class="seg" id="vehType"><button data-v="tuk">توكتوك</button><button data-v="moto">موتوسيكل</button><button data-v="deliv">دليفري</button><button data-v="super">🏎️ سوبر كار (سقف أسود)</button><button data-v="sport">🏎️ سبور إيطالي</button></div></div>
+  <div class="row"><div class="gl">الجو</div><div class="seg" id="wx"><button data-v="day">نهار</button><button data-v="sunset">مغرب</button><button data-v="night">ليل</button><button data-v="rain">مطر</button><button data-v="snow">تلج</button></div></div>
+  <div class="row" id="steerRow" hidden><div class="gl">السواقة على الموبايل</div><div class="seg" id="steer"><button data-v="btn" aria-pressed="true">بالأزرار</button><button data-v="tilt">بإمالة الموبايل</button></div><p class="tsub" id="steerMsg"></p></div>
+  <div class="row"><div class="gl">جودة الجرافيك</div><div class="seg" id="qual"><button data-v="ultra">أقصى</button><button data-v="high">عالية</button><button data-v="med">متوسطة</button><button data-v="low">خفيفة</button></div></div>
  </div>
 </div>
 
@@ -1529,6 +1525,7 @@ function setupUI(){
  try{ NET.name=localStorage.getItem('tuk-name')||''; }catch(er){} $('pname').value=NET.name;
  // your name and who's online: a small side panel on the menu
  OP=onlinePanel({getLobby:()=>NET.lobby||null,getName:()=>NET.name,setName:n=>{ setName(n); $('pname').value=NET.name; $('netName').value=NET.name; try{ lobbyMe(); }catch(er){} },
+ bar:{title:'توكتوك رالي',icon:'assets/icons/tuktuk.png',back:()=>$('exitApp').click(),extra:[$('tukSet')],onProfile:p=>{ if(p.c!==playerColor){ playerColor=p.c; seed=777; buildRacers(); drawPreview(); } try{ lobbyMe(); }catch(er){} }},
  invite:{game:'tuk',label:'سباق التوكتوك',make:async()=>{ if(!NET.room) await netJoin('tuk-'+Math.random().toString(36).slice(2,8),true); if(NET.host) NET.autoGo=true; $('net').hidden=false; renderNet(); return NET.code; },accept:async code=>{ if(NET.room) await netLeave(); $('net').hidden=false; renderNet(); netJoin(code,false); }}});
  OP.show(state==='menu');
  if(isTouch) $('steerRow').hidden=false;

@@ -27,7 +27,7 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 /* menus shrink to fit small and sideways screens */
 .ov .card{zoom:var(--ui,1)}
 .card.lw{width:min(860px,100%)}
-#lobby,#roomOv{padding-left:calc(196px * var(--ui,1))}#onp{zoom:var(--ui,1)}
+
 .lg{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px;align-items:start}
 html.narrow .lg{grid-template-columns:1fr}
 .lg h1{font-size:46px}.lg .lbl{margin:10px 0 5px}.lg .seg button{min-height:38px;padding:6px 4px}.lg .go{font-size:22px;padding:8px 0 4px;margin-top:8px}
@@ -117,22 +117,28 @@ html.rot,html.rot body{overflow:hidden}html.rot body{position:fixed;top:0;left:0
 <canvas id="cv"></canvas>
 
 <div class="ov" id="pfOv" hidden><div class="card"><div class="strip"></div><div class="in"><h2>اختار صورتك</h2><p class="hint">كلها ببلاش. صاحبك هيشوفها جنب اسمك في الماتش.</p><div class="pfGrid" id="pfGrid"></div><button class="go" id="pfDone">تمام</button></div></div></div>
-<div class="ov" id="lobby"><div class="card lw"><div class="strip"></div><div class="in lg"><div>
- <button class="back" id="toHub">→ رجوع لقايمة الألعاب</button>
- <h1>بلياردو</h1>
- <button class="pfBtn" id="pfBtn" type="button"><span id="pfFace">😎</span><small>صورتك · غيّرها</small></button>
- <span class="lbl">اللعبة</span>
- <div class="seg" id="modeSeg"><button data-m="pool">🎱 بول (٨ كرات)</button><button data-m="snk">🔴 سنوكر</button></div>
- <div id="snkRow"><span class="lbl">عدد الكور الحمرا في السنوكر</span><div class="seg" id="redSeg"><button data-r="6">٦ (سريع)</button><button data-r="10">١٠</button><button data-r="15">١٥ (كامل)</button></div></div>
- <span class="lbl">مستوى الكمبيوتر</span>
- <div class="seg" id="lvlSeg"><button data-l="0">سهل</button><button data-l="1">عادي</button><button data-l="2">محترف</button></div>
- </div><div>
- <button class="go" id="vsCpu">العب ضد الكمبيوتر</button>
- <button class="go alt" id="vs2">لاعبين على نفس الموبايل</button>
- <div class="row2"><button class="go alt" id="quick">ادخل أوضة صحابك</button><button class="go alt" id="newRoom">اعمل أوضة</button></div>
- <p id="lobStat" class="hint">بنوصل…</p>
- <span class="lbl">أوض مفتوحة</span><ul class="nlist" id="rooms"></ul>
-</div></div></div></div>
+<div class="gm" id="lobby" style="--gm-ac:#d9363e;--gm-bg:#08110d;--gm-bg2:#15372a">
+ <button class="back" id="toHub" hidden>رجوع</button><button id="pfBtn" type="button" hidden><span id="pfFace">😎</span></button>
+ <div class="gm-in">
+  <div class="gm-hero"><img src="assets/icons/billiards.png" alt=""><span class="gm-t"><b>بلياردو</b><small>ترابيزة 3D، العب ضد الكمبيوتر أو صاحبك أونلاين بالصوت</small></span>
+   <div class="gm-seg" id="modeSeg" style="width:100%;max-width:340px"><button data-m="pool">🎱 بول (٨ كرات)</button><button data-m="snk">🔴 سنوكر</button></div></div>
+  <div class="gm-cols">
+   <div class="gm-col">
+    <button class="gm-btn" id="vsCpu">🤖 العب ضد الكمبيوتر</button>
+    <button class="gm-btn g" id="vs2">📱 لاعبين على نفس الموبايل</button>
+    <div class="gm-row"><button class="gm-btn s" id="quick">👥 أوضة صحابك</button><button class="gm-btn s" id="newRoom">➕ أوضة جديدة</button></div>
+    <p class="gm-stat" id="lobStat">بنوصل…</p>
+   </div>
+   <div class="gm-col">
+    <div class="gm-lbl">أوض مفتوحة دلوقتي</div><ul class="gm-rooms" id="rooms"></ul>
+   </div>
+  </div>
+ </div>
+ <div id="bilSet" hidden>
+  <div class="gl">مستوى الكمبيوتر</div><div class="seg" id="lvlSeg"><button data-l="0">سهل</button><button data-l="1">عادي</button><button data-l="2">محترف</button></div>
+  <div id="snkRow" style="margin-top:12px"><div class="gl">عدد الكور الحمرا في السنوكر</div><div class="seg" id="redSeg"><button data-r="6">٦ (سريع)</button><button data-r="10">١٠</button><button data-r="15">١٥ (كامل)</button></div></div>
+ </div>
+</div>
 
 <div class="ov" id="roomOv" hidden><div class="card"><div class="strip"></div><div class="in">
  <h2>أوضة البلياردو</h2>
@@ -579,6 +585,7 @@ MODE_T=makeTable(SET.mode); buildTable(MODE_T); syncBalls(rack(SET.mode,SET.reds
 
 // ================= online rooms (two players) =================
 const OP=onlinePanel({getLobby:()=>NET.lobby,getName:()=>PROFILE.n,setName:n=>{ PROFILE.n=n; saveProfile(n,null); announce(); },
+ bar:{title:'بلياردو',icon:'assets/icons/billiards.png',back:()=>$('toHub').click(),extra:[$('bilSet')],onProfile:p=>{ PROFILE.c=p.c; MYAV=p.av; renderPf(); announce(); pushPresence(); if(G) hud(); }},
  invite:{game:'bil',label:'بلياردو',make:async()=>{ if(!NET.room) await joinRoom('bil-'+Math.random().toString(36).slice(2,8),true); if(NET.host) NET.autoGo=true; return NET.code; },accept:code=>{ if(NET.room) leave(); joinRoom(code,false); }}});
 function roomPeers(){ return NET.room?NET.room.peers().filter(p=>p.presence&&typeof p.presence.n==='string'):[]; }
 function hostPeer(){ return roomPeers().find(p=>p.presence.hs===1)||null; }
@@ -622,7 +629,7 @@ $('vMic').onclick=micToggle; $('rMic').onclick=micToggle; $('vSpk').onclick=spkT
 addEventListener('pointerdown',()=>{ VOICE.els.forEach(a=>{ if(!a.muted&&a.paused) a.play().catch(()=>{}); }); },{capture:true});
 let aimT=0; function sendAim(){ if(MODE==='net'&&performance.now()-aimT>140){ aimT=performance.now(); pushPresence(); } }
 function renderLobby(){ if($('lobby').hidden) return; if(!NET.lobby){ $('lobStat').textContent=NET.off?'مش متصل بالنت. تقدر تلعب ضد الكمبيوتر أو مع صاحبك على نفس الموبايل.':'بنوصل…'; $('rooms').innerHTML='<li class="empty">—</li>'; return; }
- $('lobStat').textContent='العب مع صاحبك أونلاين، أو ادعي أي حد أونلاين من القايمة اللي على الجنب.';
+ $('lobStat').textContent='العب مع صاحبك أونلاين، أو ادعي أي حد من زرار 🟢 أونلاين اللي فوق.';
  const rooms=NET.lobby.peers().filter(p=>!p.sameTab&&p.presence&&p.presence.bopen&&/^bil-[a-z0-9]{4,10}$/.test(p.presence.bopen.code||'')).map(p=>p.presence.bopen);
  $('rooms').innerHTML=rooms.length?rooms.map(o=>`<li><span><b>${esc(String(o.n).slice(0,14))}</b><br><small>${o.m==='snk'?'سنوكر':'بول'} · ${AD(clamp(o.k|0,1,2))}/٢</small></span><button data-code="${esc(o.code)}" ${(o.k|0)>=2?'disabled':''}>${(o.k|0)>=2?'كاملة':'ادخل'}</button></li>`).join(''):'<li class="empty">مفيش أوض مفتوحة. اعمل أوضة!</li>'; }
 $('rooms').onclick=e=>{ const b=e.target.closest('button[data-code]'); if(b&&!b.disabled) joinRoom(b.dataset.code,false); };

@@ -38,6 +38,15 @@ h1{font-size:54px}h2{font-size:34px}
 input{width:100%;font:700 18px Cairo,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid rgba(255,204,51,.5);background:rgba(255,255,255,.08);color:#fff;margin-bottom:8px}
 textarea{width:100%;min-height:150px;font:600 14px Cairo,sans-serif;padding:10px;border-radius:12px;border:2px solid rgba(255,204,51,.5);background:rgba(255,255,255,.08);color:#fff}
 .hint{font-size:13px;opacity:.8;margin:8px 0 0}
+#home .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#home #cats{grid-template-columns:repeat(4,minmax(0,1fr))}
+#home .gm-in{justify-content:center}
+#home .chip{min-height:42px;padding:4px 6px;font:800 13px/1.25 Alexandria,Cairo,sans-serif;border-radius:12px}
+#home .chip small{font-size:11px}
+#home input{margin:0;width:100%;max-width:340px;height:44px;font:700 16px Alexandria,Cairo,sans-serif;text-align:center}
+#home .gm-hero.sm input{flex-basis:100%}
+#home .gm-hero.sm{flex-wrap:wrap}
+@media (orientation:landscape) and (max-height:560px),(min-width:900px){ #home #ages{grid-template-columns:repeat(5,minmax(0,1fr))} #home .chip{min-height:38px;font-size:12px} #home .gm-in{justify-content:normal} #home .gm-hero.sm input{flex-basis:auto;flex:none} #home .gm-hero.sm{flex-wrap:nowrap} }
 /* question screen */
 .top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .top .x{width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.12);font-size:20px;flex:none}
@@ -68,17 +77,20 @@ textarea{width:100%;min-height:150px;font:600 14px Cairo,sans-serif;padding:10px
 <body>
 <div class="wrap">
 
-<section id="home"><div class="card"><div class="lights"></div><div class="in">
- <button class="back" id="toHub">→ رجوع لقايمة الألعاب</button>
- <h1>جاوب واكسب</h1>
- <p>جاوب كل الأسئلة صح (١٠٠٪) وابعت نتيجتك علشان تكسب هدية! 🎁</p>
- <span class="lbl">اسمك</span><input id="pname" maxlength="24" placeholder="اكتب اسمك">
- <span class="lbl">سنّك</span><div class="grid" id="ages"></div>
- <span class="lbl">الأسئلة عن</span><div class="grid" id="cats"></div>
- <button class="go" id="start">ابدأ 🚀</button>
- <p class="hint">٢٠ سؤال بيتغيروا كل جولة، ولكل سؤال ١٠ ثواني، ولو الوقت خلص بتتحسب غلط ويجي اللي بعده. الإجابة اللي بتختارها مش بترجع فيها.</p>
- <div class="foot"><button id="openVerify">للمسؤول: تأكد من نتيجة حد</button></div>
-</div></div></section>
+<section class="gm" id="home" style="--gm-ac:#7c3aed;--gm-bg:#140b36;--gm-bg2:#3b1f8f">
+ <button class="back" id="toHub" hidden>رجوع</button>
+ <div class="gm-in">
+  <div class="gm-hero sm"><img src="assets/icons/quiz.png" alt=""><span class="gm-t"><b>جاوب واكسب</b><small>جاوب كل الأسئلة صح (١٠٠٪) وابعت نتيجتك علشان تكسب هدية 🎁</small></span>
+   <input id="pname" maxlength="24" placeholder="اكتب اسمك" aria-label="اسمك"></div>
+  <div class="gm-cols"><div class="gm-col">
+   <div class="gm-lbl">سنّك</div><div class="grid" id="ages"></div>
+   <div class="gm-lbl">الأسئلة عن</div><div class="grid" id="cats"></div>
+   <button class="gm-btn" id="start">🚀 ابدأ</button>
+   <p class="gm-tip">٢٠ سؤال بيتغيروا كل جولة، ولكل سؤال ١٠ ثواني.</p>
+  </div></div>
+ </div>
+ <div id="quizSet" hidden><button class="go ghost" id="openVerify" style="font:700 15px Alexandria,Cairo,sans-serif;margin:0;padding:10px">🔎 للمسؤول: تأكد من نتيجة حد</button></div>
+</section>
 
 <section id="play" hidden><div class="card"><div class="lights"></div><div class="in">
  <div class="top"><button class="x" id="quit" aria-label="خروج">✕</button><div class="prog" id="prog"></div><div class="timer" id="timer"><span id="tnum">٢٠</span></div></div>
@@ -120,7 +132,7 @@ textarea{width:100%;min-height:150px;font:600 14px Cairo,sans-serif;padding:10px
 
 </div>
 <script type="module">
-import { esc, AD, myProfile, saveProfile } from './net.js';
+import { esc, AD, myProfile, saveProfile, getLobby, onlinePanel } from './net.js';
 import { createBGM } from './bgm.js';
 const $=id=>document.getElementById(id);
 const PROFILE=myProfile();
@@ -250,7 +262,14 @@ function pickQuestions(){ const subj=['din','geo','his','en','ar','math'], out=[
  return shuffle(out); }
 $('start').onclick=()=>{ initAudio(); const n=$('pname').value.trim(); if(!n){ $('pname').focus(); $('pname').placeholder='لازم تكتب اسمك الأول'; return; } PROFILE.n=n.slice(0,24); try{ saveProfile(PROFILE.n,null); }catch(e){}
  const qs=pickQuestions(); remember(qs); G={qs,i:0,right:0,marks:[],t0:Date.now(),age:AGE,cat:CAT,name:PROFILE.n}; show('play'); ask(); };
-function show(id){ for(const k of ['home','play','done','verify']) $(k).hidden=k!==id; scrollTo(0,0); }
+function show(id){ for(const k of ['home','play','done','verify']) $(k).hidden=k!==id; scrollTo(0,0); if(OP) OP.show(id==='home'); announce(); }
+// top bar, who's online and settings, like every game
+let LOBBY=null;
+function announce(){ if(LOBBY) LOBBY.presence({pl:{n:PROFILE.n,c:PROFILE.c,st:$('home').hidden?'play':'lobby',pb:$('home').hidden?1:0,game:'quiz'}}).catch(()=>{}); }
+const OP=onlinePanel({getLobby:()=>LOBBY,getName:()=>PROFILE.n,setName:n=>{ PROFILE.n=n; saveProfile(n,null); $('pname').value=n; announce(); },
+ bar:{title:'جاوب واكسب',icon:'assets/icons/quiz.png',back:()=>$('toHub').click(),extra:[$('quizSet')],onProfile:p=>{ PROFILE.c=p.c; announce(); }}});
+OP.show(true);
+getLobby().then(L=>{ LOBBY=L; if(L){ L.onPeers(()=>OP.render(),()=>{}); announce(); } OP.render(); }).catch(()=>{});
 let tick=null, tLeft=0, tMax=20;
 function ask(){ const it=G.qs[G.i], [q,...ans]=it.q, right=ans[0]; const order=shuffle(ans.map((a,k)=>({a,ok:k===0})));
  $('qcat').textContent=catName(it.c)+' · سؤال '+AD(G.i+1)+' من '+AD(G.qs.length); $('qtext').innerHTML=q;

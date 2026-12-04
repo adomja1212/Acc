@@ -19,12 +19,17 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 body{background:radial-gradient(circle at 15% 10%,#ffe0c2 0,transparent 35%),radial-gradient(circle at 90% 90%,#d9f3ee 0,transparent 40%),var(--bg)}
 button{font-family:inherit;cursor:pointer}
 /* gallery */
-#gal{min-height:100%;padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));max-width:1100px;margin:0 auto}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .back{background:none;border:0;color:#a0522d;text-decoration:underline;font:700 15px Cairo;min-height:44px}
 h1{font:400 54px/1 Lalezar,Cairo,sans-serif;margin:6px 0 4px;background:linear-gradient(90deg,#ff5e5e,#ffb02e,#3cc37a,#3a8dff,#b05cff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sub{margin:0 0 14px;opacity:.8}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
+.gtitle{margin:0;text-align:center;font:700 13px Alexandria,Cairo,sans-serif;color:#8a4a1c}
+#gal .grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:8px}
+#gal .gm-in{display:flex!important;flex-direction:column;height:auto!important;flex:1 1 auto}
+@media (orientation:landscape),(min-width:700px){ #gal .grid{grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))} }
+#gal .tile{display:flex;flex-direction:column;min-height:0;padding:6px 6px 5px;gap:3px;border-radius:16px;box-shadow:0 4px 0 #f0d9bd,0 6px 14px rgba(160,82,45,.12)}
+#gal .tile img{flex:1;min-height:0;width:100%;aspect-ratio:auto;object-fit:contain;border-radius:10px}
+#gal .tile b{font:800 clamp(11px,3vw,14px) Alexandria,Cairo,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .tile{border:0;background:var(--card);border-radius:22px;padding:10px 10px 8px;box-shadow:0 6px 0 #f0d9bd,0 10px 20px rgba(160,82,45,.12);display:grid;gap:6px;justify-items:center;transition:transform .12s}
 .tile:active{transform:scale(.96)}
 .tile img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:14px;background:#fff}
@@ -63,11 +68,13 @@ h1{font:400 54px/1 Lalezar,Cairo,sans-serif;margin:6px 0 4px;background:linear-g
 </style>
 </head>
 <body>
-<section id="gal">
- <div class="top"><button class="back" id="toHub">→ رجوع لقايمة الألعاب</button><button class="round" id="bMus" aria-label="الموسيقى">🎵</button></div>
- <h1>يلا نلوّن</h1>
- <p class="sub">اختار رسمة ولوّنها، أو خد ورقة فاضية وارسم اللي نفسك فيه.</p>
- <div class="grid" id="tiles"></div>
+<section class="gm" id="gal" style="--gm-ac:#ff7a45;--gm-bg:#fff1e0;--gm-bg2:#fff8ef;color:#5b2d0e">
+ <button class="back" id="toHub" hidden>رجوع</button>
+ <div class="gm-in" style="width:min(1000px,100%)">
+  <p class="gtitle">🎨 اختار رسمة ولوّنها، أو خد ورقة فاضية وارسم اللي نفسك فيه</p>
+  <div class="grid" id="tiles"></div>
+ </div>
+ <div id="colSet" hidden><button class="round" id="bMus" aria-label="الموسيقى" style="width:auto;padding:0 16px;font:800 15px Alexandria,Cairo,sans-serif">🎵</button></div>
 </section>
 
 <section id="draw" hidden>
@@ -87,6 +94,7 @@ h1{font:400 54px/1 Lalezar,Cairo,sans-serif;margin:6px 0 4px;background:linear-g
 
 <script type="module">
 import { createBGM } from './bgm.js';
+import { onlinePanel, getLobby, myProfile } from './net.js';
 const $=id=>document.getElementById(id);
 // ================= the pictures (line art, every part a closed shape you can fill) =================
 const S=(body)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none" stroke="#2b2b2b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
@@ -114,6 +122,13 @@ function thumb(p){ try{ const d=localStorage.getItem('col-'+p.id); if(d) return 
 function renderGallery(){ $('tiles').innerHTML=[BLANK,...PICS].map(p=>`<button class="tile ${p===BLANK?'blank':''}" data-id="${p.id}"><img alt="" src="${thumb(p)}"><b>${p===BLANK?'✏️ ':''}${p.name}</b></button>`).join(''); }
 $('tiles').onclick=e=>{ const b=e.target.closest('.tile'); if(!b) return; openPic([BLANK,...PICS].find(p=>p.id===b.dataset.id)); };
 $('toHub').onclick=()=>{ location.href='index.html'; };
+// top bar, who's online and settings, like every game
+const PROFILE=myProfile(); let LOBBY=null;
+const announce=()=>{ if(LOBBY) LOBBY.presence({pl:{n:PROFILE.n,c:PROFILE.c,st:$('gal').hidden?'play':'lobby',pb:0,game:'color'}}).catch(()=>{}); };
+const OP=onlinePanel({getLobby:()=>LOBBY,getName:()=>PROFILE.n,setName:n=>{ PROFILE.n=n; try{ localStorage.setItem('tuk-name',n); }catch(e){} announce(); },
+ bar:{title:'تلوين',icon:'assets/icons/color.png',back:()=>$('toHub').click(),extra:[$('colSet')],onProfile:p=>{ PROFILE.c=p.c; announce(); }}});
+OP.show(true);
+getLobby().then(L=>{ LOBBY=L; if(L){ L.onPeers(()=>OP.render(),()=>{}); announce(); } OP.render(); }).catch(()=>{});
 
 // ================= painting =================
 const N=1000, paint=$('paint'), lines=$('lines'), pg=paint.getContext('2d',{willReadFrequently:true}), lg=lines.getContext('2d',{willReadFrequently:true});
@@ -131,7 +146,7 @@ const pickColor=()=>COLOR==='rainbow'?RB[Math.floor(Math.random()*RB.length)]:CO
 function hex2rgb(h){ const n=parseInt(h.slice(1),16); return [(n>>16)&255,(n>>8)&255,n&255]; }
 function layout(){ const st=$('stage'); const s=Math.max(200,Math.min(st.clientWidth,st.clientHeight)-6); document.documentElement.style.setProperty('--P',s+'px'); }
 addEventListener('resize',()=>{ if(!$('draw').hidden) layout(); });
-async function openPic(p){ CUR=p; UNDO=[]; $('gal').hidden=true; $('draw').hidden=false; $('title').textContent=p.name; layout(); initAudio();
+async function openPic(p){ CUR=p; UNDO=[]; $('gal').hidden=true; OP.show(false); $('draw').hidden=false; $('title').textContent=p.name; layout(); initAudio();
  pg.fillStyle='#fff'; pg.fillRect(0,0,N,N); lg.clearRect(0,0,N,N);
  await new Promise(res=>{ const img=new Image(); img.onload=()=>{ lg.drawImage(img,0,0,N,N); res(); }; img.onerror=res; img.src=svgURL(p.svg); });
  // walls for the bucket: anything dark on the line layer
@@ -141,7 +156,7 @@ function redrawLinesOnly(){ /* the saved image includes the outlines; paint the 
 function pushUndo(){ UNDO.push(pg.getImageData(0,0,N,N)); if(UNDO.length>12) UNDO.shift(); }
 $('bUndo').onclick=()=>{ const u=UNDO.pop(); if(u){ pg.putImageData(u,0,0); save(); pop(400,0.05); } };
 $('bClear').onclick=()=>{ pushUndo(); pg.fillStyle='#fff'; pg.fillRect(0,0,N,N); save(); };
-$('bBack').onclick=()=>{ save(); $('draw').hidden=true; $('gal').hidden=false; renderGallery(); };
+$('bBack').onclick=()=>{ save(); $('draw').hidden=true; $('gal').hidden=false; OP.show(true); renderGallery(); };
 function composite(){ const c=document.createElement('canvas'); c.width=c.height=N; const g=c.getContext('2d'); g.drawImage(paint,0,0); g.drawImage(lines,0,0); return c; }
 let saveT=null; function save(){ clearTimeout(saveT); saveT=setTimeout(()=>{ try{ const s=document.createElement('canvas'); s.width=s.height=500; s.getContext('2d').drawImage(composite(),0,0,500,500); localStorage.setItem('col-'+CUR.id,s.toDataURL('image/jpeg',0.85)); }catch(e){} },300); }
 $('bSave').onclick=async()=>{ const c=composite(); const url=c.toDataURL('image/png'); try{ const blob=await (await fetch(url)).blob(); const file=new File([blob],'my-drawing.png',{type:'image/png'}); if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:'رسمتي'}); return; } }catch(e){} const a=document.createElement('a'); a.href=url; a.download='my-drawing.png'; a.click(); yay('اتحفظت! 🎉'); };
@@ -170,10 +185,9 @@ const AU={on:true,ctx:null}; try{ AU.on=localStorage.getItem('col-mus')!=='0'; }
 function initAudio(){ if(AU.ctx){ AU.ctx.resume(); return; } try{ const C=new (window.AudioContext||window.webkitAudioContext)(); AU.ctx=C; AU.fx=C.createGain(); AU.fx.gain.value=0.5; AU.fx.connect(C.destination); const m=C.createGain(); m.gain.value=0.8; m.connect(C.destination); AU.bgm=createBGM(C,m,'calm'); if(AU.on) AU.bgm.start(); }catch(e){ AU.ctx=null; } }
 addEventListener('pointerdown',()=>initAudio(),{once:true,capture:true});
 function pop(f,v){ if(!AU.ctx) return; const C=AU.ctx,o=C.createOscillator(),g=C.createGain(),t=C.currentTime; o.type='sine'; o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(f*1.6,t+0.08); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(v,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+0.18); o.connect(g); g.connect(AU.fx); o.start(t); o.stop(t+0.2); }
-function musBtn(){ $('bMus').textContent=AU.on?'🎵':'🔇'; }
+function musBtn(){ $('bMus').textContent=AU.on?'🎵 الموسيقى شغالة':'🔇 الموسيقى مقفولة'; }
 $('bMus').onclick=()=>{ initAudio(); AU.on=!AU.on; try{ localStorage.setItem('col-mus',AU.on?'1':'0'); }catch(e){} if(AU.bgm){ if(AU.on) AU.bgm.start(); else AU.bgm.stop(); } musBtn(); };
 musBtn(); setColor('#ff5e5e'); setTool('fill'); renderGallery();
 </script>
-<script type="module" src="net.js"></script>
 </body>
 </html>
