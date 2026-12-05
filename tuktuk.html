@@ -39,7 +39,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 body:has(#menu:not([hidden])) #touch{display:none!important}
 .gm-hero.tk{container-type:size;background:rgba(18,6,10,.45)}
 .gm-hero.tk .vehpic{width:min(100%,420px,115cqh);flex:none;margin:0}
-#tukSet .row{margin:0 0 12px}#tukSet .seg{flex-wrap:wrap}#tukSet .seg button{flex:1 1 30%;font-size:13px}
+#vehType.veh{flex-wrap:wrap}#vehType.veh button{flex:1 1 30%;padding-left:4px;padding-right:4px;white-space:nowrap}@media (orientation:landscape) and (max-height:560px),(min-width:900px){#vehType.veh{flex-wrap:nowrap}#vehType.veh button{flex:1 1 0;min-width:0;font-size:11.5px;padding-left:2px;padding-right:2px}}html.rot #vehType.veh{flex-wrap:nowrap}html.rot #vehType.veh button{flex:1 1 0;min-width:0;font-size:11.5px;padding-left:2px;padding-right:2px}#tukSet .row{margin:0 0 12px}#tukSet .seg{flex-wrap:wrap}#tukSet .seg button{flex:1 1 30%;font-size:13px}
 .card{margin-block:auto;flex:none;pointer-events:auto;background:var(--card);border-radius:18px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.4);border:1px solid rgba(255,183,3,.25);backdrop-filter:blur(6px)}
 .card .in{padding:22px 24px 24px}
 .card h1{margin:0;font-size:clamp(52px,8vw,74px);line-height:1;color:var(--sf);text-shadow:3px 3px 0 var(--red)}
@@ -176,8 +176,9 @@ body.touch #touch{display:block}
 <div class="gm" id="menu" hidden style="--gm-ac:#e63946;background:linear-gradient(90deg,rgba(18,6,10,.25),rgba(18,6,10,.78) 55%)">
  <input id="pname" maxlength="14" autocomplete="off" hidden><button id="exitApp" hidden>رجوع</button>
  <div class="gm-in">
-  <div class="gm-hero tk"><button class="vehpic" id="vehPic" aria-label="غيّر اللون"><canvas id="vehCv" width="480" height="280"></canvas><span id="vehCol">أحمر</span></button><span class="gm-t"><b>توكتوك رالي</b><small>دوس على العربية يتغيّر لونها · غيّر نوعها من ⚙️ الإعدادات</small></span></div>
+  <div class="gm-hero tk"><button class="vehpic" id="vehPic" aria-label="غيّر اللون"><canvas id="vehCv" width="480" height="280"></canvas><span id="vehCol">أحمر</span></button><span class="gm-t"><b>توكتوك رالي</b><small>دوس على العربية يتغيّر لونها · اختار نوعها من تحت</small></span></div>
   <div class="gm-cols"><div class="gm-col">
+   <div class="gm-lbl">العربية</div><div class="gm-seg veh" id="vehType"><button data-v="tuk">🛺 توكتوك</button><button data-v="moto">🏍️ موتوسيكل</button><button data-v="deliv">🛵 دليفري</button><button data-v="super">🏎️ سوبر كار</button><button data-v="sport">🚗 سبور</button></div>
    <div class="gm-lbl">الحلبة</div><div class="gm-seg" id="tracks"></div><p class="gm-stat" id="tsub"></p>
    <div class="gm-lbl">عدد اللفّات</div><div class="gm-seg" id="laps"><button data-v="1">لفة</button><button data-v="3" aria-pressed="true">٣ لفّات</button><button data-v="5">٥ لفّات</button></div>
    <button class="gm-btn" id="start">🏁 يلّا بينا!</button>
@@ -186,7 +187,6 @@ body.touch #touch{display:block}
   </div></div>
  </div>
  <div id="tukSet" hidden>
-  <div class="row"><div class="gl">نوع العربية</div><div class="seg" id="vehType"><button data-v="tuk">توكتوك</button><button data-v="moto">موتوسيكل</button><button data-v="deliv">دليفري</button><button data-v="super">🏎️ سوبر كار (سقف أسود)</button><button data-v="sport">🏎️ سبور إيطالي</button></div></div>
   <div class="row"><div class="gl">الجو</div><div class="seg" id="wx"><button data-v="day">نهار</button><button data-v="sunset">مغرب</button><button data-v="night">ليل</button><button data-v="rain">مطر</button><button data-v="snow">تلج</button></div></div>
   <div class="row" id="steerRow" hidden><div class="gl">السواقة على الموبايل</div><div class="seg" id="steer"><button data-v="btn" aria-pressed="true">بالأزرار</button><button data-v="tilt">بإمالة الموبايل</button></div><p class="tsub" id="steerMsg"></p></div>
   <div class="row"><div class="gl">جودة الجرافيك</div><div class="seg" id="qual"><button data-v="ultra">أقصى</button><button data-v="high">عالية</button><button data-v="med">متوسطة</button><button data-v="low">خفيفة</button></div></div>
@@ -289,7 +289,7 @@ try{ const q=localStorage.getItem('tuk-q'); if(q) quality=q; }catch(e){}
 // ================= renderer =================
 const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
 renderer.setSize(VW(),VH());
-if(/[?&]debug=1/.test(location.search)) window.__tuk={get camera(){ return camera; },get world(){ return world; },get player(){ return player; },get racers(){ return racers; },applyStun:(r,a,b)=>applyStun(r,a,b),makeVehicle:(t,c)=>makeVehicle(t,new THREE.Color(c),0x2266aa),horn:(v)=>(HORNS[v]||HORNS.tuk)(1)};
+if(/[?&]debug=1/.test(location.search)) window.__tuk={get ramps(){ RAMPS.seg=SEG; return RAMPS; },get camera(){ return camera; },get world(){ return world; },get player(){ return player; },get racers(){ return racers; },applyStun:(r,a,b)=>applyStun(r,a,b),makeVehicle:(t,c)=>makeVehicle(t,new THREE.Color(c),0x2266aa),horn:(v)=>(HORNS[v]||HORNS.tuk)(1)};
 renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=0.95;
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 $('stage').appendChild(renderer.domElement);
@@ -459,17 +459,17 @@ function shopTex(){
 // ================= track =================
 const HW=8, N=1600;
 const TRACKS=[
- {id:'downtown',name:'وسط البلد',sub:'عمارات ومحلات وزحمة',time:'sunset',city:1,palm:0.55,bunting:true,traffic:14,mosques:3,seed:11,
+ {id:'downtown',name:'وسط البلد',sub:'عمارات ومحلات وزحمة',time:'sunset',city:1,palm:0.55,bunting:true,traffic:0,mosques:3,seed:11,
   ctrl:[[0,0],[160,-10],[280,40],[320,160],[262,262],[150,238],[92,302],[0,382],[-140,362],[-222,262],[-182,162],[-262,82],[-242,-60],[-122,-84]],
   pyr:[[760,-640,150],[930,-520,140],[640,-800,70],[1020,-760,40],[1080,-700,36]]},
- {id:'nile',name:'كورنيش النيل',sub:'النيل والفلايك وبرج القاهرة',time:'night',city:0.9,palm:0.7,bunting:true,traffic:12,mosques:1,seed:22,river:-72,
+ {id:'nile',name:'كورنيش النيل',sub:'النيل والفلايك وبرج القاهرة',time:'night',city:0.9,palm:0.7,bunting:true,traffic:0,mosques:1,seed:22,river:-72,
   ctrl:[[-300,-42],[-100,-50],[100,-42],[300,-50],[390,10],[350,120],[230,160],[130,112],[30,168],[-80,232],[-210,196],[-262,112],[-370,66],[-392,-8]],
   pyr:[]},
- {id:'giza',name:'طريق الأهرام',sub:'صحرا ونخيل والأهرامات جنبك',time:'day',city:0.32,palm:1,bunting:false,traffic:10,mosques:1,seed:33,dunes:true,busy:0.3,
+ {id:'giza',name:'طريق الأهرام',sub:'صحرا ونخيل والأهرامات جنبك',time:'day',city:0.32,palm:1,bunting:false,traffic:0,mosques:1,seed:33,dunes:true,busy:0.3,
   ctrl:[[0,0],[220,-24],[380,36],[424,180],[332,284],[180,258],[60,322],[-100,302],[-202,200],[-150,104],[-262,40],[-204,-64]],
   pyr:[[560,-360,140],[760,-250,132],[420,-560,66],[330,-640,26],[380,-660,24]]}
 ];
-let BB={}, CUR=TRACKS[0], weather=null, PTS=[], TAN=[], SIDE=[], DIST=[0], CURV=[], LEN=0, SEG=1;
+let RAMPS=[]; let BB={}, CUR=TRACKS[0], weather=null, PTS=[], TAN=[], SIDE=[], DIST=[0], CURV=[], LEN=0, SEG=1;
 function setTrack(t){
  CUR=Object.assign({},t,{time:weather||t.time}); const curve=new THREE.CatmullRomCurve3(t.ctrl.map(([x,z])=>new THREE.Vector3(x,0,z)),true,'centripetal');
  PTS=curve.getSpacedPoints(N).slice(0,N); TAN=[]; SIDE=[]; DIST=[0]; CURV=[];
@@ -506,6 +506,21 @@ const M4=(x,y,z,ry=0,rx=0,rz=0,s=1)=>new THREE.Matrix4().compose(new THREE.Vecto
 let placed=[]; // {x,z,r}
 function freeSpot(x,z,r){ if(blocked(x,z,r)) return false; for(const p of placed){ if((p.x-x)**2+(p.z-z)**2<(p.r+r)**2) return false; } return true; }
 
+// ================= jump ramps =================
+// a few wedges on the straights: hit one fast and you fly; in the air, steer to spin and brake to flip
+function findRamps(){ RAMPS=[]; const L=10, H=2.1, W=HW*0.55, need=Math.round((L+38)/SEG), back=Math.round(12/SEG); let i=Math.round(N*0.12);
+ while(i<N*0.9&&RAMPS.length<3){ let ok=true; for(let j=-back;j<need;j++) if(Math.abs(CURV[(i+j+N)%N])>0.0065){ ok=false; break; }
+  if(ok){ const p=PTS[i], t=TAN[i], sd=SIDE[i]; const off=(RAMPS.length%2?1:-1)*HW*0.3; RAMPS.push({i,x:p.x+sd.x*off,z:p.z+sd.z*off,tx:t.x,tz:t.z,sx:sd.x,sz:sd.z,L,H,W,k:H/L}); i+=Math.round(N/4); } else i+=4; } }
+function rampAt(x,z){ for(const R of RAMPS){ const dx=x-R.x, dz=z-R.z, a=dx*R.tx+dz*R.tz; if(a<0||a>R.L) continue; if(Math.abs(dx*R.sx+dz*R.sz)>R.W) continue; return {h:R.H*a/R.L,k:R.k}; } return null; }
+const RAMPTEX=(()=>{ const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d'); g.fillStyle='#f4b400'; g.fillRect(0,0,64,64); g.fillStyle='#1b1b1b'; for(let k=-64;k<128;k+=32){ g.beginPath(); g.moveTo(k,0); g.lineTo(k+16,0); g.lineTo(k+16-64,64); g.lineTo(k-64,64); g.closePath(); g.fill(); } const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.colorSpace=THREE.SRGBColorSpace; return t; })();
+function buildRamps(){ for(const R of RAMPS){ const sh=new THREE.Shape([new THREE.Vector2(0,0),new THREE.Vector2(R.L,0),new THREE.Vector2(R.L,R.H)]);
+  const g=new THREE.ExtrudeGeometry(sh,{depth:R.W*2,bevelEnabled:false}); const uv=g.attributes.uv; for(let q=0;q<uv.count;q++) uv.setXY(q,uv.getX(q)*0.25,uv.getY(q)*0.25);
+  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:RAMPTEX,roughness:0.7})); m.castShadow=m.receiveShadow=true;
+  m.rotation.y=Math.atan2(-R.tz,R.tx); m.position.set(R.x-R.sx*R.W,0.02,R.z-R.sz*R.W); world.add(m);
+  // a warning sign before it
+  const sg=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.1),new THREE.MeshBasicMaterial({map:RAMPSIGN,side:THREE.DoubleSide})); sg.position.set(R.x-R.tx*22+R.sx*(HW+1.4),2.6,R.z-R.tz*22+R.sz*(HW+1.4)); sg.rotation.y=Math.atan2(R.tx,R.tz)+Math.PI; world.add(sg);
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,2.1),new THREE.MeshStandardMaterial({color:0x777777})); pole.position.set(sg.position.x,1.05,sg.position.z); world.add(pole); } }
+const RAMPSIGN=(()=>{ const c=document.createElement('canvas'); c.width=256; c.height=118; const g=c.getContext('2d'); g.fillStyle='#f4b400'; g.fillRect(0,0,256,118); g.strokeStyle='#111'; g.lineWidth=8; g.strokeRect(4,4,248,110); g.fillStyle='#111'; g.font='bold 52px Cairo, sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('مطلع ⤴',128,62); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; })();
 function buildWorld(){
  // ground
  const A=ATM[CUR.time];
@@ -1092,11 +1107,11 @@ function collideTraffic(){ for(const r of racers){ if(r.ghost) continue; for(con
 const NET={mode:'',lobby:null,room:null,code:null,host:false,on:false,inRace:false,seats:null,seatPeers:null,phase:'wait',rid:null,hornN:0,hitN:0,hit:null,seen:{},name:'',sendT:0,status:'connecting'};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const R2=v=>Math.round(v*100)/100;
-function packR(r){ return [R2(r.x),R2(r.z),R2(r.h),R2(r.vx),R2(r.vz),R2(r.vf),R2(r.yaw||0),r.lap,r.idx,r.finished?1:0,isFinite(r.ft)?R2(r.ft):-1,r.boosting?1:0,r.stun>0?1:0]; }
-function unpack(r,a,t){ if(Array.isArray(a)&&a.length>=13&&a.every(v=>typeof v==='number'&&isFinite(v))) r.net={x:a[0],z:a[1],h:a[2],vx:a[3],vz:a[4],vf:a[5],yaw:a[6],lap:a[7]|0,idx:((a[8]|0)%N+N)%N,fin:a[9],ft:a[10],b:a[11],st:a[12],t}; }
+function packR(r){ return [R2(r.x),R2(r.z),R2(r.h),R2(r.vx),R2(r.vz),R2(r.vf),R2(r.yaw||0),r.lap,r.idx,r.finished?1:0,isFinite(r.ft)?R2(r.ft):-1,r.boosting?1:0,r.stun>0?1:0,R2(r.y||0)]; }
+function unpack(r,a,t){ if(Array.isArray(a)&&a.length>=13&&a.every(v=>typeof v==='number'&&isFinite(v))) r.net={x:a[0],z:a[1],h:a[2],vx:a[3],vz:a[4],vf:a[5],yaw:a[6],lap:a[7]|0,idx:((a[8]|0)%N+N)%N,fin:a[9],ft:a[10],b:a[11],st:a[12],y:a.length>13?a[13]:0,t}; }
 function ghostUpd(r,dt){ const n=r.net; if(!n) return; const age=clamp((Date.now()-n.t)/1000,0,0.35); const tx=n.x+n.vx*age, tz=n.z+n.vz*age; const k=Math.min(1,dt*12);
  if(Math.hypot(tx-r.x,tz-r.z)>25){ r.x=tx; r.z=tz; r.h=n.h; } else { r.x+=(tx-r.x)*k; r.z+=(tz-r.z)*k; r.h+=wrapA(n.h-r.h)*k; }
- r.vx=n.vx; r.vz=n.vz; r.vf=n.vf; r.yaw=n.yaw; r.vl=0; r.lap=n.lap; r.idx=n.idx; r.finished=!!n.fin; r.ft=n.ft<0?Infinity:n.ft; r.boosting=!!n.b; r.stun=n.st?1:0;
+ r.vx=n.vx; r.vz=n.vz; r.vf=n.vf; r.yaw=n.yaw; r.vl=0; r.lap=n.lap; r.idx=n.idx; r.finished=!!n.fin; r.ft=n.ft<0?Infinity:n.ft; r.boosting=!!n.b; r.stun=n.st?1:0; r.y=(r.y||0)+((n.y||0)-(r.y||0))*k;
  const p=PTS[r.idx], s=SIDE[r.idx]; r.lat=(r.x-p.x)*s.x+(r.z-p.z)*s.z; r.surface=Math.abs(r.lat)>HW-0.4?1:0; }
 function myPeer(){ const R=NET.room; if(!R) return null; const m=R.peers().find(p=>p.sameTab); return m?m.peer:null; }
 function hostPeer(){ const R=NET.room; if(!R) return null; return R.peers().find(p=>p.presence&&p.presence.hs===1&&!p.sameTab)||null; }
@@ -1236,7 +1251,7 @@ function buildRacers(){
 }
 function resetGrid(){
  racers.forEach((r,k)=>{ const row=Math.floor(k/2), col=k%2; const i=(N-14-row*9)%N; const p=PTS[i], s=SIDE[i], t=TAN[i]; const o=(col?3.4:-3.4)+(row%2?0.8:-0.8);
-  r.x=p.x+s.x*o; r.z=p.z+s.z*o; r.h=Math.atan2(t.x,t.z); r.vx=r.vz=r.vf=r.vl=0; r.idx=i; r.lap=0; r.finished=false; r.ft=Infinity; r.nitro=0.4; r.boosting=false; r.roll=r.pitch=0; r.best=Infinity; r.lapStart=0; r.stun=0; r.imm=0; r.net=null; });
+  r.x=p.x+s.x*o; r.z=p.z+s.z*o; r.h=Math.atan2(t.x,t.z); r.vx=r.vz=r.vf=r.vl=0; r.idx=i; r.lap=0; r.finished=false; r.ft=Infinity; r.nitro=0.4; r.boosting=false; r.roll=r.pitch=0; r.best=Infinity; r.lapStart=0; r.stun=0; r.imm=0; r.net=null; r.y=0; r.vy=0; r.air=false; r.spinA=r.flipA=0; });
 }
 
 // ================= input =================
@@ -1292,6 +1307,7 @@ function toggleSound(){ AU.on=!AU.on; $('bSnd').textContent=AU.on?'🔊':'🔇';
 // ================= physics =================
 function step(r,inp,dt){
  r.imm=Math.max(0,(r.imm||0)-dt);
+ if(r.air){ airTricks(r,inp,dt); inp={gas:0,brake:0,steer:0,drift:0,nitro:0}; }
  const stunned=r.stun>0;
  if(stunned){ r.stun-=dt; r.h+=r.spin*dt; r.spin*=Math.exp(-2*dt); inp={gas:0,brake:0,steer:0,drift:0,nitro:0}; }
  const fx=Math.sin(r.h), fz=Math.cos(r.h), rx=-fz, rz=fx;
@@ -1324,7 +1340,22 @@ function step(r,inp,dt){
  r.surface=Math.abs(d)>HW-0.4?1:0;
  const lim=HW+0.5;
  if(Math.abs(d)>lim){ const sg=Math.sign(d), pen=d-sg*lim; r.x-=s.x*pen; r.z-=s.z*pen; const vn=r.vx*s.x+r.vz*s.z; if(vn*sg>0){ r.vx-=s.x*vn*1.35; r.vz-=s.z*vn*1.35; } r.vx*=0.996; r.vz*=0.996; }
+ // height: up the ramp, off the lip into the air, and back down
+ const g=RAMPS.length?rampAt(r.x,r.z):null;
+ if(!r.air){ if(g){ r.y=g.h; r.vy=clamp(r.vf,0,34)*g.k*1.25; } else if((r.y||0)>0.05){ r.air=true; r.airT=0; r.spinA=0; r.flipA=0; if(r.isP&&r.vy>3){ flash('طيران! ✈️',0.7); beep(520,0.12,'triangle',0.12); } } else { r.y=0; r.vy=0; } }
+ if(r.air){ r.airT+=dt; r.vy-=15*dt; r.y+=r.vy*dt; const gh=g?g.h:0; if(r.y<=gh){ r.y=gh; land(r); } }
 }
+const TAU=Math.PI*2;
+function airTricks(r,inp,dt){ if(!r.isP||r.stun>0) return; const st=inp.steer||0, fl=inp.brake||inp.rev;
+ if(Math.abs(st)>0.15) r.spinA-=st*7.5*dt; else r.spinA+=(Math.round(r.spinA/TAU)*TAU-r.spinA)*Math.min(1,dt*3.5);
+ if(fl) r.flipA-=6.8*dt; else r.flipA+=(Math.round(r.flipA/TAU)*TAU-r.flipA)*Math.min(1,dt*3.5); }
+function land(r){ const air=r.airT, sp=r.spinA||0, fp=r.flipA||0; r.air=false; r.vy=0;
+ const ns=Math.round(Math.abs(sp)/TAU), nf=Math.round(Math.abs(fp)/TAU), off=Math.abs(sp-Math.round(sp/TAU)*TAU)+Math.abs(fp-Math.round(fp/TAU)*TAU);
+ r.spinA=0; r.flipA=0;
+ if(off>1.0){ applyStun(r,0,0); if(r.isP) flash('اتقلبت! نزلت مايلة 😵',1.1,true); return; }
+ if(air>0.25) for(let q=0;q<12;q++) emit(r.x,0.3,r.z,rr(-3,3),rr(0.5,2),rr(-3,3),0.5,2.6,1,0.5,0.78,0.64,0.5);
+ if(!r.isP) return; shake=Math.min(1,shake+0.35); beep(110,0.12,'triangle',0.2);
+ if(ns||nf){ const nm=[]; if(nf) nm.push(nf>1?AD(nf)+' شقلبات':'شقلبة'); if(ns) nm.push(ns>1?'لفة '+AD(ns*360):'لفة ٣٦٠'); flash(nm.join(' + ')+'! 🔥',1.2); r.nitro=Math.min(1,r.nitro+0.3*(ns+nf)); beep(660,0.1,'square',0.15); beep(990,0.18,'square',0.15,0.1); } }
 function aiInput(r,dt){
  const a=r.ai; const spd=Math.abs(r.vf);
  a.lane+=Math.sin(clock*0.35+a.phase)*0.6*dt;
@@ -1346,6 +1377,7 @@ function aiInput(r,dt){
  return {gas:spd<vT?1:0,brake:spd>vT+4?1:0,steer:clamp(-diff*3,-1,1),drift:0,nitro};
 }
 function collide(){ for(let i=0;i<racers.length;i++) for(let j=i+1;j<racers.length;j++){ const a=racers[i], b=racers[j]; const wa=a.ghost?0:1, wb=b.ghost?0:1; if(!wa&&!wb) continue;
+ if(Math.abs((a.y||0)-(b.y||0))>1.4) continue;
  const dx=b.x-a.x, dz=b.z-a.z; const d2=dx*dx+dz*dz, R=2.3; if(d2>=R*R||d2<1e-6) continue;
  const d=Math.sqrt(d2), nx=dx/d, nz=dz/d, pen=(R-d)/(wa+wb);
  a.x-=nx*pen*wa; a.z-=nz*pen*wa; b.x+=nx*pen*wb; b.z+=nz*pen*wb;
@@ -1367,12 +1399,15 @@ function rescue(r){ if(state!=='race') return; const p=PTS[r.idx], t=TAN[r.idx];
 // ================= visuals per racer =================
 const tmpV=new THREE.Vector3();
 function visual(r,inp,dt){
- const T=r.tuk; T.root.position.set(r.x,0,r.z); T.root.rotation.y=r.h;
+ const T=r.tuk; T.root.position.set(r.x,r.y||0,r.z); T.root.rotation.y=r.h;
  const lat=r.vf*r.yaw; const acc=(r.vf-r.lastVf)/Math.max(dt,1e-4); r.lastVf=r.vf;
  const k=1-Math.exp(-dt*7);
  r.roll+=((T.bike?clamp(lat*0.022,-0.6,0.6):clamp(-lat*0.011,-0.22,0.22))-r.roll)*k; r.pitch+=(clamp(-acc*0.006,-0.06,0.08)-r.pitch)*k;
  const bump=r.surface?Math.sin(clock*60)*0.012*Math.min(1,Math.abs(r.vf)/10):0;
- T.tilt.rotation.set(r.pitch,0,r.roll); T.tilt.position.y=(T.bike?0:Math.abs(Math.sin(r.roll))*0.62)+bump;
+ T.tilt.rotation.set(r.pitch,0,r.roll); T.tilt.position.set(0,(T.bike?0:Math.abs(Math.sin(r.roll))*0.62)+bump,0);
+ { const rg=!r.air&&r.y>0.01?-Math.atan(RAMPS[0]?RAMPS[0].k:0):0; const ap=r.air?clamp(-Math.atan2(r.vy||0,Math.max(4,Math.abs(r.vf)))*0.7,-0.5,0.5):rg;
+  T.tilt.rotation.order='YXZ'; r.apitch=(r.apitch||0)+(ap-(r.apitch||0))*Math.min(1,dt*(r.air?4:12));
+  if(r.air||Math.abs(r.apitch)>0.01){ T.tilt.rotation.set(r.pitch+r.apitch+(r.flipA||0),r.spinA||0,r.roll); const c=new THREE.Vector3(0,0.8,0).applyEuler(T.tilt.rotation); T.tilt.position.x-=c.x; T.tilt.position.y+=0.8-c.y; T.tilt.position.z-=c.z; } }
  // a crash: the vehicle is thrown up and tumbles (a roll over or a flip end over end), lands, and rights itself
  if(r.stun>0&&!r.crash){ const big=Math.random(); r.crash={t:0,dur:Math.min(1.35,(r.stun||1.3)*0.85),kind:big<0.5?'roll':big<0.8?'flip':'spinup',up:rr(5.5,7.5),turns:rnd()<0.6?1:2,dir:rnd()<0.5?-1:1};
   if(r.isP){ beep(60,0.5,'sawtooth',0.3); beep(140,0.25,'square',0.18,0.05); } for(let q=0;q<10;q++) emit(r.x,0.6,r.z,rr(-4,4),rr(1,4),rr(-4,4),0.4,2.2,1.0,0.9,0.75,0.35,0.2); }
@@ -1422,11 +1457,11 @@ function updCamera(dt){ if(window.__camHold) return;
  const spd=Math.abs(p.vf);
  let dist=6.2+spd*0.04, hgt=2.5;
  if(camMode===1){ dist=10.5; hgt=4.4; }
- if(camMode===2){ const hf=Math.sin(p.h), hz=Math.cos(p.h); camera.position.set(p.x+hf*0.25,1.62+p.tuk.tilt.position.y,p.z+hz*0.25); camera.lookAt(p.x+hf*20,1.3,p.z+hz*20); camera.rotateZ(-p.roll*0.6); }
+ if(camMode===2){ const hf=Math.sin(p.h), hz=Math.cos(p.h); camera.position.set(p.x+hf*0.25,1.62+p.tuk.tilt.position.y+(p.y||0),p.z+hz*0.25); camera.lookAt(p.x+hf*20,1.3+(p.y||0),p.z+hz*20); camera.rotateZ(-p.roll*0.6); }
  else {
-  tmpV.set(p.x-fx*dist,hgt,p.z-fz*dist);
+  tmpV.set(p.x-fx*dist,hgt+(p.y||0)*0.85,p.z-fz*dist);
   camPos.lerp(tmpV,1-Math.exp(-dt*9)); camera.position.copy(camPos);
-  camLook.set(p.x+fx*3,1.15,p.z+fz*3); camera.lookAt(camLook);
+  camLook.set(p.x+fx*3,1.15+(p.y||0)*0.9,p.z+fz*3); camera.lookAt(camLook);
  }
  if(shake>0){ camera.position.x+=(Math.random()-.5)*shake*0.3; camera.position.y+=(Math.random()-.5)*shake*0.2; shake=Math.max(0,shake-dt*2.5); }
  const fov=62+spd*0.35+(p.boosting?8:0); camera.fov+=(fov-camera.fov)*(1-Math.exp(-dt*4)); camera.updateProjectionMatrix();
@@ -1593,7 +1628,7 @@ function updTrackUI(){ document.querySelectorAll('#tracks button').forEach(b=>b.
 function updWxUI(){ document.querySelectorAll('#wx button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===CUR.time)); }
 async function loadTrack(i,silent,wx){ if(wx!==undefined) weather=wx; if(loadingTrack) return; loadingTrack=true; const mh=$('menu').hidden; $('loading').hidden=false; $('menu').hidden=true;
  await new Promise(r=>setTimeout(r,40));
- try{ trackIdx=i; disposeWorld(); setTrack(TRACKS[i]); seed=TRACKS[i].seed*7919+1; applyAtmos(CUR.time); placed=[]; buildWorld(); buildTraffic(); prepMini(); seed=777; buildRacers(); try{ localStorage.setItem('tuk-track',i); }catch(e){} }
+ try{ trackIdx=i; disposeWorld(); setTrack(TRACKS[i]); seed=TRACKS[i].seed*7919+1; applyAtmos(CUR.time); placed=[]; findRamps(); buildWorld(); buildRamps(); buildTraffic(); prepMini(); seed=777; buildRacers(); try{ localStorage.setItem('tuk-track',i); }catch(e){} }
  finally{ $('loading').hidden=true; $('menu').hidden=silent?mh:false; updTrackUI(); updWxUI(); loadingTrack=false; } }
 
 // ================= loop =================
